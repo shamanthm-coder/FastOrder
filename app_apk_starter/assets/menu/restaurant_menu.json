@@ -1,0 +1,302 @@
+{
+  "sections": [
+    {
+      "name": "Soups",
+      "items": [
+        { "kannada_name": "ಚಿಕನ್ ಸೂಪ್", "english_name": "Chicken Soup", "price": "₹140" },
+        { "kannada_name": "ಟೊಮ್ಯಾಟೊ ಸೂಪ್", "english_name": "Tomato Soup", "price": "₹120" },
+        { "kannada_name": "ಮಟನ್ ಸೂಪ್", "english_name": "Mutton Soup", "price": "₹155" },
+        { "kannada_name": "ವೆಜ್ ಸೂಪ್", "english_name": "Veg Soup", "price": "₹125" },
+        { "kannada_name": "ವೆಜ್ ಹಾಟ್ & ಸವರ್ ಸೂಪ್", "english_name": "Veg Hot & Sour Soup", "price": "₹125" },
+        { "kannada_name": "ವೆಜ್ ಕ್ಲಿಯರ್ ಸೂಪ್", "english_name": "Veg Clear Soup", "price": "₹125" },
+        { "kannada_name": "ಚಿಕನ್ ಮಶ್ರೂಮ್ ಸೂಪ್", "english_name": "Chicken Mushroom Soup", "price": "₹155" },
+        { "kannada_name": "ಚಿಕನ್ ಮಂಚೌ ಸೂಪ್", "english_name": "Chicken Manchow Soup", "price": "₹155" },
+        { "kannada_name": "ಚಿಕನ್ ಹಾಟ್ & ಸವರ್ ಸೂಪ್", "english_name": "Chicken Hot & Sour Soup", "price": "₹155" },
+        { "kannada_name": "ಚಿಕನ್ ಕ್ಲಿಯರ್ ಸೂಪ್", "english_name": "Chicken Clear Soup", "price": "₹140" },
+        { "kannada_name": "ಚಿಕನ್ ಪೆಪ್ಪರ್ ಲೆಮನ್ ಸೂಪ್", "english_name": "Chicken Pepper Lemon Soup", "price": "₹140" }
+      ]
+    },
+    {
+      "name": "Veg Starters",
+      "items": [
+        { "kannada_name": "ಸಲಾಡ್", "english_name": "Salad", "plate": "₹100" },
+        { "kannada_name": "ಗೋಬಿ ಮಂಚೂರಿಯನ್", "english_name": "Gobi Manchurian", "plate": "₹150", "half": "₹280", "full": "₹520" },
+        { "kannada_name": "ಗೋಬಿ ಚಿಲ್ಲಿ", "english_name": "Gobi Chilly", "plate": "₹150", "half": "₹280", "full": "₹520" },
+        { "kannada_name": "ಗೋಬಿ 65", "english_name": "Gobi 65", "plate": "₹150", "half": "₹280", "full": "₹520" },
+        { "kannada_name": "ಗೋಬಿ ಗುಂಟೂರ್", "english_name": "Gobi Guntur", "plate": "₹150", "half": "₹280", "full": "₹520" },
+        { "kannada_name": "ಗೋಬಿ ಕಸ್ತೂರಿ", "english_name": "Gobi Kasthuri", "plate": "₹150", "half": "₹280", "full": "₹520" },
+        { "kannada_name": "ಗೋಬಿ ಲೆಮನ್", "english_name": "Gobi Lemon", "plate": "₹150", "half": "₹280", "full": "₹520" },
+        { "kannada_name": "ಗೋಬಿ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Gobi Pepper Dry", "plate": "₹150", "half": "₹280", "full": "₹520" },
+        { "kannada_name": "ಪನೀರ್ ಚಿಲ್ಲಿ", "english_name": "Paneer Chilly", "plate": "₹180", "half": "₹340", "full": "₹680" },
+        { "kannada_name": "ಪನೀರ್ ಮಂಚೂರಿಯನ್", "english_name": "Paneer Manchurian", "plate": "₹180", "half": "₹340", "full": "₹680" },
+        { "kannada_name": "ಪನೀರ್ 65", "english_name": "Paneer 65", "plate": "₹180", "half": "₹340", "full": "₹680" },
+        { "kannada_name": "ಪನೀರ್ ಲೆಮನ್", "english_name": "Paneer Lemon", "plate": "₹180", "half": "₹340", "full": "₹680" },
+        { "kannada_name": "ಪನೀರ್ ಪಕೋಡಾ", "english_name": "Paneer Pakoda", "plate": "₹180", "half": "₹340", "full": "₹680" },
+        { "kannada_name": "ಪನೀರ್ ಗುಂಟೂರ್", "english_name": "Paneer Guntur", "plate": "₹180", "half": "₹340", "full": "₹680" }
+      ]
+    },
+    {
+      "name": "Starters",
+      "items": [
+        { "kannada_name": "ಕ್ಯಾಪ್ಸಿಕಂ ರಿಂಗ್", "english_name": "Capsicum Ring", "plate": "₹140", "half": "₹250", "full": "₹480" },
+        { "kannada_name": "ಕ್ಯಾಪ್ಸಿಕಂ ಬಜ್ಜಿ", "english_name": "Capsicum Bajji", "plate": "₹140", "half": "₹250", "full": "₹480" },
+        { "kannada_name": "ಗೋಡಂಬಿ ಫ್ರೈ", "english_name": "Cashews Fry", "plate": "₹300", "half": "₹580", "full": "₹1150" },
+        { "kannada_name": "ಗೋಡಂಬಿ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Cashews Pepper Dry", "plate": "₹300", "half": "₹580", "full": "₹1150" },
+        { "kannada_name": "ಫಿಂಗರ್ ಚಿಪ್ಸ್", "english_name": "Finger Chips", "plate": "₹140", "half": "₹250", "full": "₹480" }
+      ]
+    },
+    {
+      "name": "Non Veg Starters",
+      "items": [
+        { "kannada_name": "ಚಿಲ್ಲಿ ಚಿಕನ್", "english_name": "Chilly Chicken", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ಚಿಕನ್ ಕಬಾಬ್", "english_name": "Chicken Kabab", "plate": "₹180", "half": "₹340", "full": "₹690" },
+        { "kannada_name": "ಲೆಮನ್ ಚಿಕನ್", "english_name": "Lemon Chicken", "plate": "₹200", "half": "₹380", "full": "₹750" },
+        { "kannada_name": "ಲೆಮನ್ ಚಿಕನ್ (ಬಿಎಲ್)", "english_name": "Lemon Chicken (BL)", "plate": "₹230", "half": "₹460", "full": "₹870" },
+        { "kannada_name": "ಪೆಪ್ಪರ್ ಚಿಕನ್", "english_name": "Pepper Chicken", "plate": "₹200", "half": "₹380", "full": "₹750" },
+        { "kannada_name": "ಪುದಿನ ಚಿಕನ್", "english_name": "Pudina Chicken", "plate": "₹200", "half": "₹380", "full": "₹750" },
+        { "kannada_name": "ಚಿಕನ್ 65", "english_name": "Chicken 65", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ಗುಂಟೂರ್ ಚಿಕನ್", "english_name": "Guntur Chicken", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ಚಿಕನ್ ಮಂಚೂರಿಯನ್", "english_name": "Chicken Manchurian", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ಆಂಧ್ರ ಚಿಲ್ಲಿ", "english_name": "Andhra Chilly", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ಹೈದರಾಬಾದ್ ಚಿಕನ್", "english_name": "Hyderabad Chicken", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ಚಿಕನ್ ಫ್ರೈ", "english_name": "Chicken Fry", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ಕಸ್ತೂರಿ ಚಿಕನ್", "english_name": "Kasthuri Chicken", "plate": "₹240", "half": "₹460", "full": "₹840" },
+        { "kannada_name": "ಚಿಕನ್ ಲಾಲಿಪಾಪ್", "english_name": "Chicken Lollipop", "plate": "₹190", "half": "₹360", "full": "₹720" },
+        { "kannada_name": "ಚೈನೀಸ್ ಲಾಲಿಪಾಪ್", "english_name": "Chinese Lollipop", "plate": "₹240", "half": "₹640", "full": "₹920" },
+        { "kannada_name": "ಗಾರ್ಲಿಕ್ ಚಿಕನ್", "english_name": "Garlic Chicken", "plate": "₹200", "half": "₹380", "full": "₹750" },
+        { "kannada_name": "ಜಿಂಜರ್ ಚಿಕನ್", "english_name": "Ginger Chicken", "plate": "₹200", "half": "₹380", "full": "₹750" },
+        { "kannada_name": "ಫ್ರೆಂಚ್ ಚಿಕನ್", "english_name": "French Chicken", "plate": "₹230", "half": "₹440", "full": "₹890" },
+        { "kannada_name": "ಡ್ರಾಗನ್ ಚಿಕನ್", "english_name": "Dragon Chicken", "plate": "₹300", "half": "₹580", "full": "₹1150" },
+        { "kannada_name": "ನಾಟಿ ಕೋಳಿ ಫ್ರೈ", "english_name": "Naati Koli Fry", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ನಾಟಿ ಕೋಳಿ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Naatikoli Pepper Dry", "plate": "₹210", "half": "₹400", "full": "₹780" }
+      ]
+    },
+    {
+      "name": "Mutton Items",
+      "items": [
+        { "kannada_name": "ಮಟನ್ ಮಸಾಲಾ", "english_name": "Mutton Masala", "plate": "₹270", "half": "₹520", "full": "₹1040" },
+        { "kannada_name": "ಟೆಲೆಮಾಂಸ ಮಸಾಲಾ", "english_name": "Telemamsa Masala", "plate": "₹210", "half": "₹400", "full": "₹800" },
+        { "kannada_name": "ಬೋಟಿ ಮಸಾಲಾ", "english_name": "Boti Masala", "plate": "₹210", "half": "₹400", "full": "₹800" },
+        { "kannada_name": "ಮಟನ್ ಕೊಲ್ಹಾಪುರಿ", "english_name": "Mutton Kolhapuri", "plate": "₹280", "half": "₹540", "full": "₹1080" },
+        { "kannada_name": "ಮಟನ್ ಚಿಲ್ಲಿ ಮಸಾಲಾ", "english_name": "Mutton Chilli Masala", "plate": "₹280", "half": "₹540", "full": "₹1080" },
+        { "kannada_name": "ಮಟನ್ ಗುಂಟೂರ್ ಮಸಾಲಾ", "english_name": "Mutton Guntur Masala", "plate": "₹280", "half": "₹540", "full": "₹1080" },
+        { "kannada_name": "ಮಟನ್ ಹೈದರಾಬಾದಿ", "english_name": "Mutton Hydrabadi", "plate": "₹280", "half": "₹540", "full": "₹1080" }
+      ]
+    },
+    {
+      "name": "Mutton Dry",
+      "items": [
+        { "kannada_name": "ಮಟನ್ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Mutton Pepper Dry", "plate": "₹270", "half": "₹520", "full": "₹1040" },
+        { "kannada_name": "ಮಟನ್ ಚಿಲ್ಲಿ", "english_name": "Mutton Chilly", "plate": "₹270", "half": "₹520", "full": "₹1040" },
+        { "kannada_name": "ಮಟನ್ ಮಂಚೂರ್", "english_name": "Mutton Manchur", "plate": "₹270", "half": "₹520", "full": "₹1040" },
+        { "kannada_name": "ಮಟನ್ ಗುಂಟೂರ್", "english_name": "Mutton Guntur", "plate": "₹270", "half": "₹520", "full": "₹1040" },
+        { "kannada_name": "ಮಟನ್ ಫ್ರೈ", "english_name": "Mutton Fry", "plate": "₹300", "half": "₹580", "full": "₹1140" },
+        { "kannada_name": "ಮಟನ್ ಕಸ್ತೂರಿ", "english_name": "Mutton Kashuri", "plate": "₹300", "half": "₹580", "full": "₹1140" },
+        { "kannada_name": "ಮಟನ್ ಸುಕ್ಕಾ", "english_name": "Mutton Sukka", "plate": "₹300", "half": "₹580", "full": "₹1140" },
+        { "kannada_name": "ಬೋಟಿ ಫ್ರೈ", "english_name": "Boti Fry", "plate": "₹220", "half": "₹420", "full": "₹820" },
+        { "kannada_name": "ಎಗ್ ಬೋಟಿ ಫ್ರೈ", "english_name": "Egg Boti Fry", "plate": "₹240", "half": "₹460", "full": "₹900" },
+        { "kannada_name": "ಹೆಡ್ ಮಟನ್ ಫ್ರೈ", "english_name": "Head Mutton Fry", "plate": "₹230", "half": "₹440", "full": "₹860" }
+      ]
+    },
+    {
+      "name": "Chicken Masala Items",
+      "items": [
+        { "kannada_name": "ಚಿಕನ್ ಮಸಾಲಾ", "english_name": "Chicken Masala", "plate": "₹190", "half": "₹360", "full": "₹700" },
+        { "kannada_name": "ನಾಟಿ ಕೋಳಿ ಮಸಾಲಾ", "english_name": "Naati Koli Masala", "plate": "₹220", "half": "₹420", "full": "₹820" },
+        { "kannada_name": "ಚಿಕನ್ ಹೈದರಾಬಾದಿ ಮಸಾಲಾ", "english_name": "Chicken Hyderabadi Masala", "plate": "₹220", "half": "₹420", "full": "₹820" },
+        { "kannada_name": "ಬಟರ್ ಚಿಕನ್ ಮಸಾಲಾ", "english_name": "Butter Chicken Masala", "plate": "₹220", "half": "₹420", "full": "₹820" },
+        { "kannada_name": "ಚಿಕನ್ ಕೊಲ್ಹಾಪುರಿ", "english_name": "Chicken Kolhapuri", "plate": "₹220", "half": "₹420", "full": "₹820" },
+        { "kannada_name": "ಗುಂಟೂರ್ ಚಿಕನ್ ಮಸಾಲಾ", "english_name": "Guntur Chicken Masala", "plate": "₹220", "half": "₹420", "full": "₹820" },
+        { "kannada_name": "ಚಿಕನ್ ಕಡಾಯಿ", "english_name": "Chicken Kadai", "plate": "₹220", "half": "₹420", "full": "₹820" }
+      ]
+    },
+    {
+      "name": "Veg Items",
+      "items": [
+        { "kannada_name": "ದಾಲ್ ಫ್ರೈ", "english_name": "Dal Fry", "plate": "₹150", "half": "₹280", "full": "₹540" },
+        { "kannada_name": "ದಾಲ್ ತಡ್ಕಾ", "english_name": "Dal Tadka", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ದಾಲ್ ಕೊಲ್ಹಾಪುರಿ", "english_name": "Dal Kolhapuri", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ವೆಜ್ ಕರ್ರಿ", "english_name": "Veg Curry", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ವೆಜ್ ಕಡಾಯಿ", "english_name": "Veg Kadai", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಕ್ಯಾಪ್ಸಿಕಂ ಮಸಾಲಾ", "english_name": "Capsicum Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಟೊಮ್ಯಾಟೊ ಮಸಾಲಾ", "english_name": "Tomato Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಪಾಲಕ್ ಮಸಾಲಾ", "english_name": "Palak Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಪಾಲಕ್ ಪನೀರ್", "english_name": "Palak Paneer", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಪನೀರ್ ಬಟರ್ ಮಸಾಲಾ", "english_name": "Paneer Butter Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಪನೀರ್ ಕೊಲ್ಹಾಪುರಿ", "english_name": "Paneer Kolhapuri", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಪನೀರ್ ಹೈದರಾಬಾದಿ", "english_name": "Paneer Hydrabadi", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಮಶ್ರೂಮ್ ಮಸಾಲಾ", "english_name": "Mushroom Masala", "plate": "₹150", "half": "₹280", "full": "₹540" },
+        { "kannada_name": "ಮಶ್ರೂಮ್ ಕಡಾಯಿ", "english_name": "Mushroom Kadai", "plate": "₹150", "half": "₹280", "full": "₹540" },
+        { "kannada_name": "ಮಶ್ರೂಮ್ ಹೈದರಾಬಾದಿ", "english_name": "Mushroom Hydrabadi", "plate": "₹150", "half": "₹280", "full": "₹540" },
+        { "kannada_name": "ಪನೀರ್ ಕಡಾಯಿ", "english_name": "Paneer Kadai", "plate": "₹170", "half": "₹320", "full": "₹620" }
+      ]
+    },
+    {
+      "name": "Tandoori Roti Items",
+      "items": [
+        { "kannada_name": "ತಂದೂರಿ ರೋಟಿ", "english_name": "Tandoori Roti", "price": "₹35" },
+        { "kannada_name": "ಬಟರ್ ರೋಟಿ", "english_name": "Butter Roti", "price": "₹40" },
+        { "kannada_name": "ಪ್ಲೇನ್ ಕುಲ್ಚಾ", "english_name": "Plain Kulcha", "price": "₹40" },
+        { "kannada_name": "ಬಟರ್ ಕುಲ್ಚಾ", "english_name": "Butter Kulcha", "price": "₹45" },
+        { "kannada_name": "ಪ್ಲೇನ್ ನಾನ್", "english_name": "Plain Naan", "price": "₹50" },
+        { "kannada_name": "ಬಟರ್ ನಾನ್", "english_name": "Butter Naan", "price": "₹55" },
+        { "kannada_name": "ತಂದೂರಿ ಪರೋಟಾ", "english_name": "Tandoori Parota", "price": "₹50" },
+        { "kannada_name": "ಗಾರ್ಲಿಕ್ ನಾನ್", "english_name": "Garlic Naan", "price": "₹65" }
+      ]
+    },
+    {
+      "name": "Gojannakki Items",
+      "items": [
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Gojannakki Pepper Dry", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ 65", "english_name": "Gojannakki 65", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಮಂಚೂರಿಯನ್", "english_name": "Gojannakki Manchurian", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಘೀ ರೋಸ್ಟ್", "english_name": "Gojannakki Ghee Roast", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಹೈದರಾಬಾದಿ", "english_name": "Gojannakki Hydrabadi", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಕಸ್ತೂರಿ", "english_name": "Gojannakki Kasturi", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಮಸಾಲಾ", "english_name": "Gojannakki Masala", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಫ್ರೈ", "english_name": "Gojannakki Fry", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ತಂದೂರಿ", "english_name": "Gojannakki Tandoori", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಚಿಲ್ಲಿ", "english_name": "Gojannakki Chilli", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಕಬಾಬ್", "english_name": "Gojannakki Kabab", "plate": "₹200", "half": "₹380", "full": "₹760" },
+        { "kannada_name": "ಗೋಜನಕ್ಕಿ ಗುಂಟೂರ್", "english_name": "Gojannakki Guntur", "plate": "₹200", "half": "₹380", "full": "₹760" }
+      ]
+    },
+    {
+      "name": "Veg Rice",
+      "items": [
+        { "kannada_name": "ಪನೀರ್ ಫ್ರೈಡ್ ರೈಸ್", "english_name": "Paneer Fried Rice", "price": "₹190" },
+        { "kannada_name": "ವೆಜ್ ಫ್ರೈಡ್ ರೈಸ್", "english_name": "Veg Fried Rice", "price": "₹140" },
+        { "kannada_name": "ಜೀರಾ ರೈಸ್", "english_name": "Jeera Rice", "price": "₹140" },
+        { "kannada_name": "ಘೀ ರೈಸ್", "english_name": "Ghee Rice", "price": "₹150" },
+        { "kannada_name": "ಲೆಮನ್ ರೈಸ್", "english_name": "Lemon Rice", "price": "₹140" },
+        { "kannada_name": "ಟೊಮ್ಯಾಟೊ ರೈಸ್", "english_name": "Tomato Rice", "price": "₹140" },
+        { "kannada_name": "ಪುದಿನ ರೈಸ್", "english_name": "Pudina Rice", "price": "₹160" },
+        { "kannada_name": "ಮಶ್ರೂಮ್ ಫ್ರೈಡ್ ರೈಸ್", "english_name": "Mushroom Fried Rice", "price": "₹170" },
+        { "kannada_name": "ಮಶ್ರೂಮ್ ಬಿರಿಯಾನಿ", "english_name": "Mushroom Biryani", "price": "₹170" },
+        { "kannada_name": "ವೆಜ್ ಬಿರಿಯಾನಿ", "english_name": "Veg Biryani", "price": "₹160" },
+        { "kannada_name": "ಪಾಲಕ್ ರೈಸ್", "english_name": "Palak Rice", "price": "₹160" },
+        { "kannada_name": "ದಾಲ್ ರೈಸ್", "english_name": "Dal Rice", "price": "₹150" },
+        { "kannada_name": "ಮೊಸರು ಅನ್ನ", "english_name": "Curd Rice", "price": "₹130" },
+        { "kannada_name": "ಬಿಳಿ ಅನ್ನ", "english_name": "White Rice", "price": "₹70" },
+        { "kannada_name": "ಅರ್ಧ ಬಿಳಿ ಅನ್ನ", "english_name": "Half White Rice", "price": "₹50" }
+      ]
+    },
+    {
+      "name": "Tandoori Items",
+      "items": [
+        { "kannada_name": "ತಂದೂರಿ ಚಿಕನ್", "english_name": "Tandoori Chicken", "plate": "₹260", "half": "₹500" },
+        { "kannada_name": "ತಂದೂರಿ ಕಬಾಬ್", "english_name": "Tandoori Kabab", "plate": "₹190", "half": "₹360", "full": "₹720" },
+        { "kannada_name": "ತಂದೂರಿ ಕಲ್ಮಿ", "english_name": "Tandoori Kalmi", "price": "₹120" },
+        { "kannada_name": "ತಂದೂರಿ ಟಿಕ್ಕಾ", "english_name": "Tandoori Tikka", "plate": "₹220", "half": "₹420", "full": "₹840" },
+        { "kannada_name": "ಕಸ್ತೂರಿ ಕಬಾಬ್", "english_name": "Kasthuri Kabab", "plate": "₹190", "half": "₹360", "full": "₹720" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ತಂದೂರಿ", "english_name": "Prawns Tandoori", "plate": "₹270", "half": "₹520", "full": "₹1040" },
+        { "kannada_name": "ಫಿಶ್ ಟಿಕ್ಕಾ", "english_name": "Fish Tikka", "plate": "₹270", "half": "₹520", "full": "₹1040" }
+      ]
+    },
+    {
+      "name": "Non Veg Rice",
+      "items": [
+        { "kannada_name": "ಎಗ್ ಫ್ರೈಡ್ ರೈಸ್", "english_name": "Egg Fried Rice", "price": "₹150" },
+        { "kannada_name": "ಚಿಕನ್ ಬಿರಿಯಾನಿ", "english_name": "Chicken Biryani", "price": "₹200" },
+        { "kannada_name": "ಚಿಕನ್ ಫ್ರೈಡ್ ರೈಸ್", "english_name": "Chicken Fried Rice", "price": "₹180" },
+        { "kannada_name": "ಮಟನ್ ಬಿರಿಯಾನಿ", "english_name": "Mutton Biryani", "price": "₹290" },
+        { "kannada_name": "ಮಟನ್ ಫ್ರೈಡ್ ರೈಸ್", "english_name": "Mutton Fried Rice", "price": "₹280" },
+        { "kannada_name": "ಎಗ್ ಬಿರಿಯಾನಿ", "english_name": "Egg Biryani", "price": "₹170" },
+        { "kannada_name": "ನಾಟಿ ಕೋಳಿ ಬಿರಿಯಾನಿ", "english_name": "Naati Koli Biryani", "price": "₹230" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಬಿರಿಯಾನಿ", "english_name": "Prawns Biryani", "price": "₹280" },
+        { "kannada_name": "ಬಿರಿಯಾನಿ ರೈಸ್", "english_name": "Biryani Rice", "price": "₹150" }
+      ]
+    },
+    {
+      "name": "Fish Items",
+      "items": [
+        { "kannada_name": "ಫಿಶ್ ಮಂಚೂರಿಯನ್", "english_name": "Fish Manchurian", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Fish Pepper Dry", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ ಗುಂಟೂರ್", "english_name": "Fish Guntur", "price": "Seasonal" },
+        { "kannada_name": "ಗಾರ್ಲಿಕ್ ಫಿಶ್", "english_name": "Garlic Fish", "price": "Seasonal" },
+        { "kannada_name": "ಜಿಂಜರ್ ಫಿಶ್", "english_name": "Ginger Fish", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ ಫ್ರೈ", "english_name": "Fish Fry", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ ಕಸ್ತೂರಿ", "english_name": "Fish Kasthuri", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ 65", "english_name": "Fish 65", "price": "Seasonal" },
+        { "kannada_name": "ಬಾಂಗ್ಡಾ ಫ್ರೈ / ರವಾ ಫ್ರೈ", "english_name": "Bangda Fry / Rava Fry", "price": "Seasonal" },
+        { "kannada_name": "ಕಟ್ಲಾ ಫ್ರೈ", "english_name": "Catla Fry", "price": "Seasonal" },
+        { "kannada_name": "ಬೋನ್ಲೆಸ್ ಫಿಶ್ ಕಬಾಬ್", "english_name": "Fish Kabab Boneless", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ ಹೆಡ್", "english_name": "Fish Head", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ ಮಸಾಲಾ", "english_name": "Fish Masala", "price": "Seasonal" },
+        { "kannada_name": "ಫಿಶ್ ಚಿಲ್ಲಿ", "english_name": "Fish Chilly", "price": "Seasonal" }
+      ]
+    },
+    {
+      "name": "Prawns Items",
+      "items": [
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಫ್ರೈ", "english_name": "Prawns Fry", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಚಿಲ್ಲಿ", "english_name": "Prawns Chilly", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಮಂಚೂರಿಯನ್", "english_name": "Prawns Manchurian", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Prawns Pepper Dry", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಗುಂಟೂರ್", "english_name": "Prawns Guntur", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಗಾರ್ಲಿಕ್", "english_name": "Prawns Garlic", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಜಿಂಜರ್ ಪ್ರಾನ್ಸ್", "english_name": "Ginger Prawns", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಕಸ್ತೂರಿ", "english_name": "Prawns Kasthuri", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಮಸಾಲಾ", "english_name": "Prawns Masala", "plate": "₹270", "half": "₹520", "full": "₹1020" },
+        { "kannada_name": "ಪ್ರಾನ್ಸ್ ಲೆಮನ್", "english_name": "Prawns Lemon", "plate": "₹270", "half": "₹520", "full": "₹1020" }
+      ]
+    },
+    {
+      "name": "Thotada Mane Special",
+      "items": [
+        { "kannada_name": "ಹೈದರಾಬಾದ್ ಸ್ಪೆಷಲ್ ಚಿಕನ್", "english_name": "Hyderabad Special Chicken", "price": "₹430" },
+        { "kannada_name": "ಚಿಕನ್ ಘೀ ರೋಸ್ಟ್", "english_name": "Chicken Ghee Roast", "price": "₹380" },
+        { "kannada_name": "ಮಟನ್ ಘೀ ರೋಸ್ಟ್", "english_name": "Mutton Ghee Roast", "price": "₹480" },
+        { "kannada_name": "ಮಟನ್ ಸ್ಪೆಷಲ್", "english_name": "Mutton Special", "price": "₹430" },
+        { "kannada_name": "ರಾಗಿ ಮುದ್ದೆ", "english_name": "Ragi Mudde", "price": "₹30" }
+      ]
+    },
+    {
+      "name": "Egg Items",
+      "items": [
+        { "kannada_name": "ಎಗ್ 65", "english_name": "Egg 65", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಗುಂಟೂರ್", "english_name": "Egg Guntur", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಲೆಮನ್", "english_name": "Egg Lemon", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಮಂಚೂರಿಯನ್", "english_name": "Egg Manchurian", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಪೆಪ್ಪರ್ ಡ್ರೈ", "english_name": "Egg Pepper Dry", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಮಸಾಲಾ", "english_name": "Egg Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಕೀಮಾ", "english_name": "Egg Kheema", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಮೂಗ್ಲೆ", "english_name": "Egg Moogle", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಚಿಲ್ಲಿ", "english_name": "Egg Chilly", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಹೈದರಾಬಾದಿ ಮಸಾಲಾ", "english_name": "Egg Hydrabadi Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಕೊಲ್ಹಾಪುರಿ", "english_name": "Egg Kolhapuri", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಚಿಲ್ಲಿ ಮಸಾಲಾ", "english_name": "Egg Chilli Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಗುಂಟೂರ್ ಚಿಕನ್ ಮಸಾಲಾ", "english_name": "Egg Guntur CKN Masala", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಹೈದರಾಬಾದಿ", "english_name": "Egg Hydrabadi", "plate": "₹160", "half": "₹300", "full": "₹580" },
+        { "kannada_name": "ಎಗ್ ಬುರ್ಜಿ", "english_name": "Egg Burji", "price": "₹110" },
+        { "kannada_name": "ಬಾಯಿಲ್ಡ್ ಎಗ್", "english_name": "Boiled Egg", "price": "₹25" },
+        { "kannada_name": "ಒಮ್ಲೆಟ್", "english_name": "Omlet", "price": "₹90" },
+        { "kannada_name": "ಹಾಫ್ ಬಾಯಿಲ್ಡ್", "english_name": "Half Boiled", "price": "₹55" },
+        { "kannada_name": "ಎಗ್ ಕಸ್ತೂರಿ", "english_name": "Egg Kasthuri", "plate": "₹170", "half": "₹320", "full": "₹610" }
+      ]
+    },
+    {
+      "name": "Cold Beverages",
+      "items": [
+        { "kannada_name": "ಕೂಲ್ ಡ್ರಿಂಕ್ಸ್ 300 ಮಿ.ಲೀ", "english_name": "Cool Drinks 300ml", "price": "₹25" },
+        { "kannada_name": "ಕೂಲ್ ಡ್ರಿಂಕ್ಸ್ 750 ಮಿ.ಲೀ", "english_name": "Cool Drinks 750ml", "price": "₹50" },
+        { "kannada_name": "ಕೂಲ್ ಡ್ರಿಂಕ್ಸ್ 2 ಲೀಟರ್", "english_name": "Cool Drinks 2L", "price": "₹100" },
+        { "kannada_name": "ಸೋಡಾ 300 ಮಿ.ಲೀ", "english_name": "Soda 300ml", "price": "₹15" },
+        { "kannada_name": "ಕಲ್ಲಂಗಡಿ ಜ್ಯೂಸ್", "english_name": "Watermelon Juice", "price": "₹50" },
+        { "kannada_name": "ಪಪ್ಪಾಯಿ ಜ್ಯೂಸ್", "english_name": "Papaya Juice", "price": "₹60" },
+        { "kannada_name": "ಅನಾನಸ್ ಜ್ಯೂಸ್", "english_name": "Pineapple Juice", "price": "₹70" },
+        { "kannada_name": "ಸೋಡಾ 750 ಮಿ.ಲೀ", "english_name": "Soda 750ml", "price": "₹30" },
+        { "kannada_name": "ಮಜ್ಜಿಗೆ", "english_name": "Butter Milk", "price": "₹25" },
+        { "kannada_name": "ಲಸ್ಸಿ", "english_name": "Lassi", "price": "₹50" },
+        { "kannada_name": "ಲೆಮನ್ ಜ್ಯೂಸ್", "english_name": "Lemon Juice", "price": "₹40" },
+        { "kannada_name": "ಲೆಮನ್ ಸೋಡಾ", "english_name": "Lemon Soda", "price": "₹50" },
+        { "kannada_name": "ಮೊಸರು", "english_name": "Curd", "price": "₹20" },
+        { "kannada_name": "ಗ್ಲಾಸ್", "english_name": "Glass", "price": "₹5" },
+        { "kannada_name": "ನೀರು ಅರ್ಧ ಲೀಟರ್", "english_name": "Water Half Ltr", "price": "₹15" },
+        { "kannada_name": "ನೀರು 1 ಲೀಟರ್", "english_name": "Water 1L", "price": "₹25" },
+        { "kannada_name": "ನೀರು 2 ಲೀಟರ್", "english_name": "Water 2L", "price": "₹45" }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "FastOrder (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/app_apk_starter"
+    },
+    {
+      "name": "FastOrder (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/app_apk_starter",
+      "deviceId": "chrome"
+    },
+    {
+      "name": "FastOrder (Windows)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/app_apk_starter",
+      "deviceId": "windows"
+    }
+  ]
+}
