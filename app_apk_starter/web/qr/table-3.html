@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Table 3 QR · Fast Order</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(145deg, #0a0a0a 0%, #1a1528 50%, #0a0a0a 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      background: rgba(30, 28, 36, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .sub {
+      margin: 0 0 24px;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .qr-wrap {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    .qr-wrap img {
+      display: block;
+      width: 280px;
+      height: 280px;
+    }
+    .url {
+      word-break: break-all;
+      font-size: 0.8rem;
+      color: #ff8c42;
+      background: rgba(255, 140, 66, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.45);
+      line-height: 1.5;
+    }
+    .warn {
+      font-size: 0.85rem;
+      color: #ffb347;
+      background: rgba(255, 179, 71, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      line-height: 1.45;
+      text-align: left;
+    }
+    .warn code { font-size: 0.78rem; }
+    .badge {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 140, 66, 0.15);
+      color: #ff8c42;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">TABLE 3</div>
+    <h1>Scan to order</h1>
+    <p class="sub">Use Google Lens or your camera app on another phone. You’ll open Fast Order at Table 3.</p>
+    <div class="qr-wrap">
+      <img id="qr" alt="QR code for Table 3" width="280" height="280" />
+    </div>
+    <div id="warn" class="warn" hidden></div>
+    <div class="url" id="url"></div>
+    <p class="hint">Both phones on same Wi‑Fi. Open this page with your PC’s LAN IP (not localhost) so the QR works on another phone.</p>
+  </div>
+  <script>
+    const table = 3;
+    const hostOverride = new URLSearchParams(location.search).get('host');
+    const port = location.port || '8080';
+    const isLocal =
+      location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const origin =
+      hostOverride != null && hostOverride !== ''
+        ? location.protocol + '//' + hostOverride + ':' + port
+        : location.origin;
+    const link = origin + '/?table=' + table;
+    if (isLocal && !hostOverride) {
+      const w = document.getElementById('warn');
+      w.hidden = false;
+      w.innerHTML =
+        'You opened <code>localhost</code> — the QR will not work on another phone. ' +
+        'Open <code>http://YOUR_PC_IP:' + port + '/qr/table-3.html</code> ' +
+        'or add <code>?host=YOUR_PC_IP</code> to this URL.';
+    }
+    document.getElementById('url').textContent = link;
+    document.getElementById('qr').src =
+      'https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=' +
+      encodeURIComponent(link);
+  </script>
+</body>
+</html>

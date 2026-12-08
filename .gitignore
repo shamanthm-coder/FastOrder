@@ -1,0 +1,25 @@
+# IDE
+.idea/
+*.iml
+
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+**/build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env / secrets (do not commit keys)
+.env
+.env.*
+env.json
+
+# Build outputs
+*.apk
+*.aab
+*.ipa
