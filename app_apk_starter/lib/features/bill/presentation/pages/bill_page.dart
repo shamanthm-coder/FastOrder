@@ -5,6 +5,7 @@ import '../../domain/entities/bill.dart';
 import '../../domain/entities/bill_line.dart';
 import '../../domain/entities/table_bill_record.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/scrollable_list_hint.dart';
 import 'paid_bill_detail_page.dart';
 
 class BillPage extends StatelessWidget {
@@ -55,48 +56,19 @@ class BillPage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Expanded(
-            child: ListView(
-              children: [
-                if (hasCurrent) ...[
-                  _SectionTitle('Yet to pay'),
-                  const SizedBox(height: 10),
-                  _CurrentBillCard(bill: bill!),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: onPayBill,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: Text(
-                        'Pay ₹${bill!.total}',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
-                if (hasPaid) ...[
-                  _SectionTitle('Paid bills'),
-                  const SizedBox(height: 10),
-                  ...paidBills.map(
-                    (record) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _PaidBillTile(
-                        record: record,
-                        tableNumber: tableNumber,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+            child: ScrollableListHint(
+              itemCount: _billItemCount(hasCurrent: hasCurrent, hasPaid: hasPaid, paidCount: paidBills.length),
+              itemBuilder: (context, index) {
+                return _billListChild(
+                  index: index,
+                  hasCurrent: hasCurrent,
+                  hasPaid: hasPaid,
+                  bill: bill,
+                  paidBills: paidBills,
+                  tableNumber: tableNumber,
+                  onPayBill: onPayBill,
+                );
+              },
             ),
           ),
         ],
@@ -366,6 +338,76 @@ class _PaidBillTile extends StatelessWidget {
       ),
     );
   }
+}
+
+int _billItemCount({
+  required bool hasCurrent,
+  required bool hasPaid,
+  required int paidCount,
+}) {
+  var count = 0;
+  if (hasCurrent) count += 4;
+  if (hasPaid) count += 1 + paidCount;
+  return count;
+}
+
+Widget _billListChild({
+  required int index,
+  required bool hasCurrent,
+  required bool hasPaid,
+  required Bill? bill,
+  required List<TableBillRecord> paidBills,
+  required int? tableNumber,
+  required VoidCallback? onPayBill,
+}) {
+  var i = index;
+  if (hasCurrent) {
+    if (i == 0) return const _SectionTitle('Yet to pay');
+    if (i == 1) return const SizedBox(height: 10);
+    if (i == 2) return _CurrentBillCard(bill: bill!);
+    if (i == 3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: onPayBill,
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Text(
+                'Pay ₹${bill!.total}',
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      );
+    }
+    i -= 4;
+  }
+  if (hasPaid) {
+    if (i == 0) return const _SectionTitle('Paid bills');
+    if (i == 1) return const SizedBox(height: 10);
+    final record = paidBills[i - 2];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: _PaidBillTile(
+        record: record,
+        tableNumber: tableNumber,
+      ),
+    );
+  }
+  return const SizedBox.shrink();
 }
 
 class _BillLineRow extends StatelessWidget {

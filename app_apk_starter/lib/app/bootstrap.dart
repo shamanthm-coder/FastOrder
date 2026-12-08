@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'app.dart';
+import '../core/di/app_dependencies.dart';
+import '../core/routing/table_deep_link.dart';
 import '../core/notifications/app_notifications.dart';
+import '../core/supabase/supabase_service.dart';
 import '../features/bill/presentation/state/bills_controller.dart';
 import '../features/bill/presentation/state/bills_scope.dart';
 import '../features/cart/presentation/state/cart_controller.dart';
@@ -14,17 +19,41 @@ import '../features/orders/presentation/state/orders_controller.dart';
 import '../features/orders/presentation/state/orders_scope.dart';
 import '../features/owner/presentation/state/owner_menu_controller.dart';
 import '../features/owner/presentation/state/owner_menu_scope.dart';
+import 'app.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  await AppNotifications.instance.init();
-  final menuController = OwnerMenuController(
-    const LocalMenuDatasource().getMenu(),
+
+  final localCatalog = const LocalMenuDatasource().getMenu();
+
+  await Future.wait([
+    Firebase.initializeApp(),
+    SupabaseService.instance.initialize(),
+    AppNotifications.instance.init(),
+  ]);
+
+  final deps = await AppDependencies.create();
+
+  // Show UI immediately with embedded menu; sync Supabase in background.
+  unawaited(
+    deps.menuSeedService.seedIfEmpty().catchError((Object error, StackTrace stack) {
+      debugPrint('[MenuSeed] failed: $error\n$stack');
+    }),
   );
-  final ordersController = OrdersController();
-  final billsController = BillsController();
+
+  final menuController = OwnerMenuController(
+    deps.menuRepository,
+    initialCatalog: localCatalog,
+  );
+  final ordersController = OrdersController(deps.orderRepository);
+  final billsController = BillsController(deps.billRepository);
   final customerTableController = CustomerTableController();
+
+  final initialTable = kIsWeb ? TableDeepLink.parseTable(Uri.base) : null;
+  if (initialTable != null) {
+    customerTableController.selectTable(initialTable);
+  }
+
   runApp(
     OwnerMenuScope(
       controller: menuController,
@@ -36,7 +65,7 @@ Future<void> bootstrap() async {
             controller: customerTableController,
             child: CartScope(
               controller: CartController(),
-              child: const FastOrderApp(),
+              child: FastOrderApp(initialTable: initialTable),
             ),
           ),
         ),

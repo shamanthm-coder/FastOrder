@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_mesh_background.dart';
 import '../../../bill/domain/entities/table_bill_record.dart';
 import '../../../bill/presentation/state/bills_scope.dart';
+import 'owner_pending_bill_edit_page.dart';
 
 class OwnerPendingBillsPage extends StatelessWidget {
   const OwnerPendingBillsPage({super.key});
@@ -31,6 +33,13 @@ class OwnerPendingBillsPage extends StatelessWidget {
             child: ListenableBuilder(
               listenable: bills,
               builder: (context, _) {
+                if (bills.isLoading) {
+                  return const AppAsyncBody(
+                    loading: true,
+                    message: 'Loading bills…',
+                    child: SizedBox.shrink(),
+                  );
+                }
                 final unpaid = bills.unpaidBills;
 
                 if (unpaid.isEmpty) {
@@ -74,7 +83,18 @@ class OwnerPendingBillsPage extends StatelessWidget {
                   itemCount: unpaid.length,
                   separatorBuilder: (context, index) => const SizedBox(height: 14),
                   itemBuilder: (context, index) {
-                    return _UnpaidBillCard(record: unpaid[index]);
+                    return _UnpaidBillCard(
+                      record: unpaid[index],
+                      onEdit: () {
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => OwnerPendingBillEditPage(
+                              record: unpaid[index],
+                            ),
+                          ),
+                        );
+                      },
+                    );
                   },
                 );
               },
@@ -87,9 +107,10 @@ class OwnerPendingBillsPage extends StatelessWidget {
 }
 
 class _UnpaidBillCard extends StatefulWidget {
-  const _UnpaidBillCard({required this.record});
+  const _UnpaidBillCard({required this.record, required this.onEdit});
 
   final TableBillRecord record;
+  final VoidCallback onEdit;
 
   @override
   State<_UnpaidBillCard> createState() => _UnpaidBillCardState();
@@ -194,6 +215,28 @@ class _UnpaidBillCardState extends State<_UnpaidBillCard> {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: AppColors.brandOrange,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: widget.onEdit,
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(
+                      'Modify bill',
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.brandOrange,
+                      side: BorderSide(
+                        color: AppColors.brandOrange.withValues(alpha: 0.5),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),

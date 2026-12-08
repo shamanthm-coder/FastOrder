@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../cart/presentation/widgets/qty_button.dart';
 import '../../../menu/domain/entities/food_category.dart';
+import '../../../menu/domain/entities/food_item.dart';
 import '../../../menu/presentation/widgets/category_chips.dart';
 import '../state/owner_menu_controller.dart';
 
@@ -31,6 +32,16 @@ class _OwnerMenuEditPageState extends State<OwnerMenuEditPage> {
   late FoodCategory _category;
   late bool _isAvailable;
   late int _stock;
+  late bool _scheduleEnabled;
+  DateTime? _availableAt;
+  bool _pickedCustomTime = false;
+
+  static const _timerPresets = <({String label, Duration duration})>[
+    (label: '15 min', duration: Duration(minutes: 15)),
+    (label: '30 min', duration: Duration(minutes: 30)),
+    (label: '1 hour', duration: Duration(hours: 1)),
+    (label: '2 hours', duration: Duration(hours: 2)),
+  ];
 
   @override
   void initState() {
@@ -43,6 +54,9 @@ class _OwnerMenuEditPageState extends State<OwnerMenuEditPage> {
     _category = line.category;
     _isAvailable = line.isAvailable;
     _stock = line.stockRemaining;
+    _availableAt = line.availableAt;
+    _scheduleEnabled = line.isScheduled;
+    _pickedCustomTime = line.isScheduled && _selectedPresetDuration() == null;
   }
 
   @override
@@ -58,7 +72,83 @@ class _OwnerMenuEditPageState extends State<OwnerMenuEditPage> {
     return int.tryParse(_priceController.text.trim());
   }
 
-  void _save() {
+  void _setPresetTimer(Duration duration) {
+    setState(() {
+      _scheduleEnabled = true;
+      _pickedCustomTime = false;
+      _availableAt = DateTime.now().add(duration);
+    });
+  }
+
+  Future<void> _pickCustomTime() async {
+    final now = DateTime.now();
+    final initial = _availableAt ?? now.add(const Duration(minutes: 30));
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.brandOrange,
+              onPrimary: Colors.white,
+              surface: Color(0xFF1A1822),
+              onSurface: Colors.white,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+
+    var scheduled = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      picked.hour,
+      picked.minute,
+    );
+    if (!scheduled.isAfter(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    setState(() {
+      _scheduleEnabled = true;
+      _pickedCustomTime = true;
+      _availableAt = scheduled;
+    });
+  }
+
+  String _formatTime(DateTime time) => FoodItem.formatAvailableTime(time);
+
+  String _scheduleSummary() {
+    final at = _availableAt;
+    if (!_scheduleEnabled || at == null) {
+      return 'Item can be ordered immediately when visible';
+    }
+    final remaining = at.difference(DateTime.now());
+    if (remaining.isNegative) {
+      return 'Timer expired — item is ready to order';
+    }
+    if (_pickedCustomTime || remaining > FoodItem.availabilityCountdownThreshold) {
+      return 'Available at ${_formatTime(at)}';
+    }
+    return 'Available in ${FoodItem.formatCountdown(remaining)}';
+  }
+
+  Duration? _selectedPresetDuration() {
+    final at = _availableAt;
+    if (!_scheduleEnabled || at == null) return null;
+    final remaining = at.difference(DateTime.now());
+    if (remaining.isNegative) return null;
+    for (final preset in _timerPresets) {
+      final delta = (remaining - preset.duration).inSeconds.abs();
+      if (delta <= 90) return preset.duration;
+    }
+    return null;
+  }
+
+  Future<void> _save() async {
     final price = _parsePrice();
     if (price == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -73,7 +163,7 @@ class _OwnerMenuEditPageState extends State<OwnerMenuEditPage> {
       return;
     }
 
-    widget.controller.updateLine(
+    await widget.controller.updateLine(
       id: widget.itemId,
       name: _nameController.text,
       vendor: _vendorController.text,
@@ -82,8 +172,11 @@ class _OwnerMenuEditPageState extends State<OwnerMenuEditPage> {
       price: price,
       isAvailable: _isAvailable,
       stockRemaining: _stock,
+      availableAt: _scheduleEnabled ? _availableAt : null,
+      clearAvailableAt: !_scheduleEnabled,
     );
 
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -402,6 +495,77 @@ class _OwnerMenuEditPageState extends State<OwnerMenuEditPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                Divider(color: Colors.white.withValues(alpha: 0.08)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Availability timer',
+                            style: GoogleFonts.poppins(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _scheduleSummary(),
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.45),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch.adaptive(
+                      value: _scheduleEnabled,
+                      activeThumbColor: AppColors.brandOrange,
+                      activeTrackColor: AppColors.brandOrange.withValues(alpha: 0.35),
+                      onChanged: (enabled) {
+                        setState(() {
+                          _scheduleEnabled = enabled;
+                          if (enabled && _availableAt == null) {
+                            _availableAt = DateTime.now().add(
+                              const Duration(minutes: 30),
+                            );
+                          }
+                          if (!enabled) {
+                            _availableAt = null;
+                          }
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                if (_scheduleEnabled) ...[
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final preset in _timerPresets)
+                        _TimerChip(
+                          label: preset.label,
+                          selected: _selectedPresetDuration() == preset.duration,
+                          onTap: () => _setPresetTimer(preset.duration),
+                        ),
+                      _TimerChip(
+                        label: 'Pick time',
+                        selected: _scheduleEnabled &&
+                            _selectedPresetDuration() == null &&
+                            _availableAt != null,
+                        icon: Icons.schedule_rounded,
+                        onTap: _pickCustomTime,
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -425,6 +589,70 @@ class _OwnerMenuEditPageState extends State<OwnerMenuEditPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TimerChip extends StatelessWidget {
+  const _TimerChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            color: selected
+                ? AppColors.brandOrange.withValues(alpha: 0.22)
+                : const Color(0xFF121018),
+            border: Border.all(
+              color: selected
+                  ? AppColors.brandOrange.withValues(alpha: 0.55)
+                  : Colors.white.withValues(alpha: 0.08),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected
+                      ? AppColors.brandOrange
+                      : Colors.white.withValues(alpha: 0.55),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: selected
+                      ? AppColors.brandOrange
+                      : Colors.white.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

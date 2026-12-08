@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../../../bill/presentation/state/bills_scope.dart';
 import '../../../onboarding/presentation/pages/welcome_page.dart';
 import '../../../orders/presentation/state/orders_scope.dart';
@@ -20,6 +21,7 @@ class OwnerHomePage extends StatelessWidget {
     final bills = BillsScope.of(context);
 
     void openPaidBills() {
+      bills.markPaidBillsAsViewed();
       Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => OwnerPaidBillsPage(bills: bills),
@@ -54,7 +56,10 @@ class OwnerHomePage extends StatelessWidget {
       body: ListenableBuilder(
         listenable: Listenable.merge([orders, bills]),
         builder: (context, _) {
-          return ListView(
+          return AppAsyncBody(
+            loading: orders.isLoading || bills.isLoading,
+            message: 'Loading dashboard…',
+            child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
               Text(
@@ -146,7 +151,7 @@ class OwnerHomePage extends StatelessWidget {
                 icon: Icons.check_circle_outline_rounded,
                 title: 'Paid bills today',
                 subtitle: 'View completed payments and receipts',
-                badge: bills.paidTodayCount > 0 ? '${bills.paidTodayCount}' : null,
+                badge: bills.unseenPaidCount > 0 ? '${bills.unseenPaidCount}' : null,
                 onTap: openPaidBills,
               ),
               const SizedBox(height: 12),
@@ -157,6 +162,7 @@ class OwnerHomePage extends StatelessWidget {
                 onTap: () {},
               ),
             ],
+          ),
           );
         },
       ),

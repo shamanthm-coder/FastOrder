@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_mesh_background.dart';
+import '../../../menu/domain/entities/food_item.dart';
 import '../../../menu/presentation/widgets/category_chips.dart';
 import '../../domain/entities/owner_menu_line.dart';
 import '../state/owner_menu_controller.dart';
@@ -63,8 +65,40 @@ class _OwnerMenuPageState extends State<OwnerMenuPage> {
             child: ListenableBuilder(
               listenable: widget.controller,
               builder: (context, _) {
-                final lines = widget.controller.filteredLines;
-                return Column(
+                return AppAsyncBody(
+                  loading: !widget.controller.isHydrated,
+                  message: 'Loading menu…',
+                  showMesh: false,
+                  child: _OwnerMenuBody(
+                    controller: widget.controller,
+                    searchController: _searchController,
+                    onOpenEdit: _openEdit,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OwnerMenuBody extends StatelessWidget {
+  const _OwnerMenuBody({
+    required this.controller,
+    required this.searchController,
+    required this.onOpenEdit,
+  });
+
+  final OwnerMenuController controller;
+  final TextEditingController searchController;
+  final void Function(OwnerMenuLine line) onOpenEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = controller.filteredLines;
+    return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
@@ -82,25 +116,25 @@ class _OwnerMenuPageState extends State<OwnerMenuPage> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: _SearchField(
-                        controller: _searchController,
-                        onChanged: widget.controller.setSearchQuery,
+                        controller: searchController,
+                        onChanged: controller.setSearchQuery,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: _SummaryStrip(
-                        total: widget.controller.totalItems,
-                        live: widget.controller.availableCount,
-                        avgPrice: widget.controller.averagePrice,
+                        total: controller.totalItems,
+                        live: controller.availableCount,
+                        avgPrice: controller.averagePrice,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Expanded(
                       child: lines.isEmpty
                           ? _EmptySearch(onClear: () {
-                              _searchController.clear();
-                              widget.controller.setSearchQuery('');
+                              searchController.clear();
+                              controller.setSearchQuery('');
                             })
                           : ListView.separated(
                               padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
@@ -109,19 +143,13 @@ class _OwnerMenuPageState extends State<OwnerMenuPage> {
                               itemBuilder: (context, index) {
                                 return _OwnerMenuListTile(
                                   line: lines[index],
-                                  onTap: () => _openEdit(lines[index]),
+                                  onTap: () => onOpenEdit(lines[index]),
                                 );
                               },
                             ),
                     ),
                   ],
                 );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -302,6 +330,8 @@ class _OwnerMenuListTile extends StatelessWidget {
     final stockLabel = line.stockRemaining == 0
         ? 'Out of stock'
         : '${line.stockRemaining} in stock';
+    final isLive = line.isOrderableNow;
+    final scheduledLabel = line.isScheduled ? _scheduledLabel(line.availableAt!) : null;
 
     return Material(
       color: Colors.transparent,
@@ -316,7 +346,7 @@ class _OwnerMenuListTile extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                line.isAvailable ? const Color(0xFF1E1C24) : const Color(0xFF18161C),
+                isLive ? const Color(0xFF1E1C24) : const Color(0xFF18161C),
                 const Color(0xFF15141A),
               ],
             ),
@@ -330,7 +360,7 @@ class _OwnerMenuListTile extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: ColorFiltered(
-                        colorFilter: line.isAvailable
+                        colorFilter: isLive
                             ? const ColorFilter.mode(Colors.transparent, BlendMode.multiply)
                             : ColorFilter.mode(
                                 Colors.black.withValues(alpha: 0.45),
@@ -358,6 +388,25 @@ class _OwnerMenuListTile extends StatelessWidget {
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ),
+                      )
+                    else if (line.isScheduled)
+                      Positioned.fill(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: Colors.black.withValues(alpha: 0.28),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            scheduledLabel ?? 'Scheduled',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandOrange.withValues(alpha: 0.95),
                             ),
                           ),
                         ),
@@ -396,8 +445,13 @@ class _OwnerMenuListTile extends StatelessWidget {
                           _TagChip(label: categoryLabel),
                           _TagChip(
                             label: stockLabel,
-                            accent: line.stockRemaining > 0 && line.isAvailable,
+                            accent: line.stockRemaining > 0 && isLive,
                           ),
+                          if (scheduledLabel != null)
+                            _TagChip(
+                              label: scheduledLabel,
+                              accent: true,
+                            ),
                         ],
                       ),
                     ],
@@ -429,6 +483,14 @@ class _OwnerMenuListTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static String _scheduledLabel(DateTime availableAt) {
+    final remaining = availableAt.difference(DateTime.now());
+    if (remaining <= FoodItem.availabilityCountdownThreshold) {
+      return FoodItem.formatCountdown(remaining);
+    }
+    return FoodItem.formatAvailableTime(availableAt);
   }
 }
 

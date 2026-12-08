@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_mesh_background.dart';
 import '../../domain/entities/food_item.dart';
 import '../../domain/entities/price_option.dart';
 import '../widgets/add_to_cart_sheet.dart';
+import '../widgets/food_availability_overlay.dart';
 import '../widgets/kannada_text.dart';
 
 class ProductDetailsPage extends StatefulWidget {
@@ -32,7 +33,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final canOrder = _selected?.isOrderable ?? false;
+    final canOrder = item.isOrderableNow && (_selected?.isOrderable ?? false);
 
     return Scaffold(
       backgroundColor: AppColors.brandBlack,
@@ -92,7 +93,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                             borderRadius: BorderRadius.circular(24),
                             child: AspectRatio(
                               aspectRatio: 1.15,
-                              child: Image.asset(item.assetImage, fit: BoxFit.cover),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image.asset(item.assetImage, fit: BoxFit.cover),
+                                  FoodAvailabilityOverlay(item: item),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -190,7 +197,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                               : () => showAddToCartSheet(context, item),
                           icon: const Icon(Icons.add_shopping_cart_rounded, size: 22),
                           label: Text(
-                            canOrder ? 'Add to cart' : 'Ask staff for price',
+                            !item.isOrderableNow
+                                ? (item.isScheduled
+                                    ? (item.shouldShowAvailabilityCountdown
+                                        ? 'Available soon'
+                                        : 'Available at ${FoodItem.formatAvailableTime(item.availableAt!)}')
+                                    : 'Not available')
+                                : (canOrder ? 'Add to cart' : 'Ask staff for price'),
                             style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 16),
                           ),
                           style: FilledButton.styleFrom(

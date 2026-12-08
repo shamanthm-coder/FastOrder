@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/widgets/app_loader.dart';
 import '../../domain/entities/food_category.dart';
 import '../../domain/entities/food_item.dart';
 import '../../domain/entities/menu_section.dart';
@@ -10,9 +11,10 @@ import '../widgets/header.dart';
 import '../widgets/kannada_text.dart';
 import '../widgets/menu_horizontal_section.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
+    required this.menuHydrated,
     required this.allItems,
     required this.filteredItems,
     required this.searchQuery,
@@ -26,6 +28,7 @@ class HomePage extends StatelessWidget {
     this.tableNumber,
   });
 
+  final bool menuHydrated;
   final List<FoodItem> allItems;
   final List<FoodItem> filteredItems;
   final String searchQuery;
@@ -38,9 +41,25 @@ class HomePage extends StatelessWidget {
   final VoidCallback? onSwitchRole;
   final int? tableNumber;
 
-  bool get _isSearch => searchQuery.trim().isNotEmpty;
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
 
-  bool get _isSingleSection => selected != MenuSection.all && !_isSearch;
+class _HomePageState extends State<HomePage> {
+  bool _allowHeavySections = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // First paint should be instantaneous; heavy sections can appear right after.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _allowHeavySections = true);
+    });
+  }
+
+  bool get _isSearch => widget.searchQuery.trim().isNotEmpty;
+
+  bool get _isSingleSection => widget.selected != MenuSection.all && !_isSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -48,18 +67,41 @@ class HomePage extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: HomeHeader(
-            searchQuery: searchQuery,
-            onQuery: onQuery,
-            categoryFilter: categoryFilter,
-            onCategoryFilter: onCategoryFilter,
-            onSwitchRole: onSwitchRole,
-            tableNumber: tableNumber,
+            searchQuery: widget.searchQuery,
+            onQuery: widget.onQuery,
+            categoryFilter: widget.categoryFilter,
+            onCategoryFilter: widget.onCategoryFilter,
+            onSwitchRole: widget.onSwitchRole,
+            tableNumber: widget.tableNumber,
           ),
         ),
         SliverToBoxAdapter(
-          child: CategoryChips(selected: selected, onChanged: onSelect),
+          child: CategoryChips(selected: widget.selected, onChanged: widget.onSelect),
         ),
-        if (filteredItems.isEmpty)
+        if (!widget.menuHydrated)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(24, 24, 24, 120),
+              child: Center(
+                child: AppLoader(
+                  message: 'Loading menu…',
+                  size: 34,
+                ),
+              ),
+            ),
+          )
+        else if (!_allowHeavySections && !_isSingleSection && !_isSearch)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(24, 24, 24, 48),
+              child: AppLoader(
+                message: 'Getting dishes ready…',
+                size: 30,
+              ),
+            ),
+          )
+        else if (widget.filteredItems.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(
@@ -99,20 +141,20 @@ class HomePage extends StatelessWidget {
           SliverToBoxAdapter(
             child: _isSingleSection || _isSearch
                 ? _SingleRowBody(
-                    title: _isSearch ? 'Search results' : selected,
+                    title: _isSearch ? 'Search results' : widget.selected,
                     titleKannada: _isSearch
                         ? 'ಹುಡುಕಾಟ ಫಲಿತಾಂಶ'
-                        : MenuSection.kannadaFor(selected),
+                        : MenuSection.kannadaFor(widget.selected),
                     subtitle: _isSearch
-                        ? '${filteredItems.length} dishes found'
+                        ? '${widget.filteredItems.length} dishes found'
                         : 'Swipe left for more',
-                    items: filteredItems,
-                    onOpen: onOpen,
+                    items: widget.filteredItems,
+                    onOpen: widget.onOpen,
                   )
                 : _ExploreBody(
-                    allItems: allItems,
-                    onOpen: onOpen,
-                    onSelectSection: onSelect,
+                    allItems: widget.allItems,
+                    onOpen: widget.onOpen,
+                    onSelectSection: widget.onSelect,
                   ),
           ),
         const SliverToBoxAdapter(child: SizedBox(height: 120)),
@@ -175,7 +217,7 @@ class _ExploreBody extends StatelessWidget {
         MenuHorizontalSection(
           title: 'Popular picks',
           titleKannada: 'ಜನಪ್ರಿಯ ಆಯ್ಕೆಗಳು',
-          subtitle: 'Guest favourites at Thotada Mane',
+          subtitle: 'Guest favourites',
           icon: Icons.local_fire_department_rounded,
           items: MenuCurations.popular(allItems),
           onOpen: onOpen,

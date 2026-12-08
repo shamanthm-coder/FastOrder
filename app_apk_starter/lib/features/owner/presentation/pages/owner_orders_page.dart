@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_mesh_background.dart';
 import '../../../orders/domain/entities/table_order.dart';
 import '../../../orders/presentation/state/orders_controller.dart';
@@ -37,7 +38,10 @@ class OwnerOrdersPage extends StatelessWidget {
             child: ListenableBuilder(
               listenable: Listenable.merge([orders, bills]),
               builder: (context, _) {
-                return Column(
+                return AppAsyncBody(
+                  loading: orders.isLoading,
+                  message: 'Loading orders…',
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
@@ -114,6 +118,7 @@ class OwnerOrdersPage extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
                 );
               },
             ),
@@ -164,6 +169,13 @@ class _OwnerTableOrdersPageState extends State<OwnerTableOrdersPage> {
       body: ListenableBuilder(
         listenable: orders,
         builder: (context, _) {
+          if (orders.isLoading) {
+            return const AppAsyncBody(
+              loading: true,
+              message: 'Loading orders…',
+              child: SizedBox.shrink(),
+            );
+          }
           final tableOrders = orders.ordersForTable(widget.tableNumber);
 
           if (tableOrders.isEmpty) {

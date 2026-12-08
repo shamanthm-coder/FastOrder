@@ -6,7 +6,10 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "cwd": "${workspaceFolder}/app_apk_starter"
+      "cwd": "${workspaceFolder}/app_apk_starter",
+      "toolArgs": [
+        "--dart-define-from-file=env.json"
+      ]
     },
     {
       "name": "FastOrder (Chrome)",
@@ -14,7 +17,28 @@
       "type": "dart",
       "program": "lib/main.dart",
       "cwd": "${workspaceFolder}/app_apk_starter",
-      "deviceId": "chrome"
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--dart-define-from-file=env.json",
+        "--web-hostname=0.0.0.0",
+        "--web-port=8080"
+      ]
+    },
+    {
+      "name": "FastOrder Web + QR (LAN)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/app_apk_starter",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--dart-define-from-file=env.json",
+        "--web-hostname=0.0.0.0",
+        "--web-port=8080"
+      ],
+      "args": [
+        "http://localhost:8080/qr/table-3.html"
+      ]
     },
     {
       "name": "FastOrder (Windows)",
@@ -22,7 +46,10 @@
       "type": "dart",
       "program": "lib/main.dart",
       "cwd": "${workspaceFolder}/app_apk_starter",
-      "deviceId": "windows"
+      "deviceId": "windows",
+      "toolArgs": [
+        "--dart-define-from-file=env.json"
+      ]
     }
   ]
 }

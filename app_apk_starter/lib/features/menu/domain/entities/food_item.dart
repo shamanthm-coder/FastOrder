@@ -11,6 +11,9 @@ class FoodItem {
     required this.priceOptions,
     required this.assetImage,
     this.description = '',
+    this.isAvailable = true,
+    this.stockRemaining = 99,
+    this.availableAt,
   });
 
   final String id;
@@ -21,6 +24,85 @@ class FoodItem {
   final List<PriceOption> priceOptions;
   final String assetImage;
   final String description;
+  final bool isAvailable;
+  final int stockRemaining;
+  final DateTime? availableAt;
+
+  /// True when the item can be ordered right now (respects schedule).
+  bool get isOrderableNow {
+    if (!isAvailable) return false;
+    final at = availableAt;
+    if (at == null) return true;
+    return !at.isAfter(DateTime.now());
+  }
+
+  bool get isScheduled =>
+      availableAt != null && availableAt!.isAfter(DateTime.now());
+
+  Duration? get timeUntilAvailable {
+    final at = availableAt;
+    if (at == null) return null;
+    final remaining = at.difference(DateTime.now());
+    if (remaining.isNegative) return null;
+    return remaining;
+  }
+
+  static const availabilityCountdownThreshold = Duration(hours: 2);
+
+  /// Live countdown on customer cards only when within 2 hours of [availableAt].
+  bool get shouldShowAvailabilityCountdown {
+    final remaining = timeUntilAvailable;
+    return isScheduled &&
+        remaining != null &&
+        remaining <= availabilityCountdownThreshold;
+  }
+
+  static String formatAvailableTime(DateTime time) {
+    final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final period = time.hour >= 12 ? 'PM' : 'AM';
+    return '$hour:$minute $period';
+  }
+
+  static String formatCountdown(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    final seconds = duration.inSeconds.remainder(60);
+    if (hours > 0) {
+      return '${hours.toString().padLeft(2, '0')}:'
+          '${minutes.toString().padLeft(2, '0')}:'
+          '${seconds.toString().padLeft(2, '0')}';
+    }
+    return '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
+  }
+
+  FoodItem copyWith({
+    String? name,
+    String? kannadaName,
+    String? menuSection,
+    FoodCategory? category,
+    List<PriceOption>? priceOptions,
+    String? description,
+    bool? isAvailable,
+    int? stockRemaining,
+    DateTime? availableAt,
+    bool clearAvailableAt = false,
+  }) {
+    return FoodItem(
+      id: id,
+      name: name ?? this.name,
+      kannadaName: kannadaName ?? this.kannadaName,
+      menuSection: menuSection ?? this.menuSection,
+      category: category ?? this.category,
+      priceOptions: priceOptions ?? this.priceOptions,
+      assetImage: assetImage,
+      description: description ?? this.description,
+      isAvailable: isAvailable ?? this.isAvailable,
+      stockRemaining: stockRemaining ?? this.stockRemaining,
+      availableAt: clearAvailableAt ? null : (availableAt ?? this.availableAt),
+    );
+  }
 
   /// Section label shown on cards (was `vendor` in the starter app).
   String get vendor => menuSection;

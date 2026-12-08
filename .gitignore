@@ -17,6 +17,7 @@ Thumbs.db
 # Env / secrets (do not commit keys)
 .env
 .env.*
+env.json
 
 # Build outputs
 *.apk

@@ -25,13 +25,31 @@ abstract final class MenuCurations {
   }
 
   static List<FoodItem> topRated(List<FoodItem> all) {
-    final sorted = [...all]..sort((a, b) => rating(b).compareTo(rating(a)));
-    return sorted.take(10).toList();
+    // Avoid sorting the entire catalog on every build; keep only top-10 while scanning.
+    final top = <FoodItem>[];
+    for (final item in all) {
+      final r = rating(item);
+      var inserted = false;
+      for (var i = 0; i < top.length; i++) {
+        if (r > rating(top[i])) {
+          top.insert(i, item);
+          inserted = true;
+          break;
+        }
+      }
+      if (!inserted) {
+        top.add(item);
+      }
+      if (top.length > 10) {
+        top.removeLast();
+      }
+    }
+    return top;
   }
 
   static List<FoodItem> chefSpecial(List<FoodItem> all) {
     final specials = all
-        .where((it) => it.menuSection == 'Thotada Mane Special')
+        .where((it) => it.menuSection == 'House Special')
         .toList();
     if (specials.isNotEmpty) return specials;
     return all.where((it) => it.price >= 350).take(8).toList();

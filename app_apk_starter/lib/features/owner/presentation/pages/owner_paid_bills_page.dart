@@ -2,18 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_mesh_background.dart';
 import '../../../bill/domain/entities/table_bill_record.dart';
 import '../../../bill/presentation/pages/paid_bill_detail_page.dart';
 import '../../../bill/presentation/state/bills_controller.dart';
 
-class OwnerPaidBillsPage extends StatelessWidget {
+class OwnerPaidBillsPage extends StatefulWidget {
   const OwnerPaidBillsPage({super.key, required this.bills});
 
   final BillsController bills;
 
   @override
+  State<OwnerPaidBillsPage> createState() => _OwnerPaidBillsPageState();
+}
+
+class _OwnerPaidBillsPageState extends State<OwnerPaidBillsPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.bills.markPaidBillsAsViewed();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bills = widget.bills;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -33,6 +48,13 @@ class OwnerPaidBillsPage extends StatelessWidget {
             child: ListenableBuilder(
               listenable: bills,
               builder: (context, _) {
+                if (bills.isLoading) {
+                  return const AppAsyncBody(
+                    loading: true,
+                    message: 'Loading bills…',
+                    child: SizedBox.shrink(),
+                  );
+                }
                 final paid = bills.paidBills;
 
                 if (paid.isEmpty) {

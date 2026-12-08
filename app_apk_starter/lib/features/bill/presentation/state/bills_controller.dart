@@ -1,15 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/bill.dart';
 import '../../domain/entities/bill_line.dart';
 import '../../domain/entities/table_bill_record.dart';
+import '../../domain/repositories/bill_repository.dart';
 
 class BillsController extends ChangeNotifier {
-  int _idSeq = 1;
+  BillsController(this._repository) {
+    _init();
+  }
+
+  final BillRepository _repository;
+  StreamSubscription<({List<TableBillRecord> unpaid, List<TableBillRecord> paid})>?
+      _subscription;
+
   final List<TableBillRecord> _unpaid = [];
   final List<TableBillRecord> _paid = [];
+  final Set<String> _viewedPaidBillIds = {};
+  bool _isLoading = true;
+
+  bool get isLoading => _isLoading;
 
   int get paidTodayCount => _paid.length;
+
+  /// Paid bills not yet opened on the owner paid-bills screen.
+  int get unseenPaidCount =>
+      _paid.where((b) => !_viewedPaidBillIds.contains(b.id)).length;
 
   int get unpaidCount => _unpaid.length;
 
@@ -37,69 +55,66 @@ class BillsController extends ChangeNotifier {
     );
   }
 
-  void addLines({
+  void _init() {
+    _subscription = _repository.watchBills().listen(
+      (snapshot) {
+        _unpaid
+          ..clear()
+          ..addAll(snapshot.unpaid);
+        _paid
+          ..clear()
+          ..addAll(snapshot.paid);
+        _isLoading = false;
+        notifyListeners();
+      },
+      onError: (_) {
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
+  }
+
+  Future<void> addLines({
     required int tableNumber,
     required int orderNumber,
     required List<BillLine> newLines,
-  }) {
-    if (newLines.isEmpty) return;
-
-    final existing = unpaidForTable(tableNumber);
-    if (existing != null) {
-      final merged = <String, BillLine>{
-        for (final line in existing.lines) line.id: line,
-      };
-      for (final line in newLines) {
-        final prev = merged[line.id];
-        merged[line.id] = BillLine(
-          id: line.id,
-          name: line.name,
-          qty: (prev?.qty ?? 0) + line.qty,
-          unitPrice: line.unitPrice,
-          customization: line.customization ?? prev?.customization,
-        );
-      }
-      existing.lines = merged.values.toList()
-        ..sort((a, b) => a.name.compareTo(b.name));
-      existing.orderNumber = orderNumber;
-    } else {
-      _unpaid.add(
-        TableBillRecord(
-          id: '${_idSeq++}',
-          tableNumber: tableNumber,
-          orderNumber: orderNumber,
-          lines: List<BillLine>.from(newLines),
-          createdAt: DateTime.now(),
-        ),
-      );
-    }
-    notifyListeners();
+  }) async {
+    await _repository.addLines(
+      tableNumber: tableNumber,
+      orderNumber: orderNumber,
+      newLines: newLines,
+    );
   }
 
-  TableBillRecord? markPaid(int tableNumber, {Bill? fallbackBill}) {
-    final index = _unpaid.indexWhere((b) => b.tableNumber == tableNumber);
-    if (index >= 0) {
-      final bill = _unpaid.removeAt(index);
-      bill.isPaid = true;
-      bill.paidAt = DateTime.now();
-      _paid.insert(0, bill);
-      notifyListeners();
-      return bill;
+  void markPaidBillsAsViewed() {
+    var changed = false;
+    for (final bill in _paid) {
+      if (_viewedPaidBillIds.add(bill.id)) changed = true;
     }
+    if (changed) notifyListeners();
+  }
+
+  Future<void> updateUnpaidBill(String billId, List<BillLine> lines) async {
+    await _repository.updateUnpaidBill(billId, lines);
+  }
+
+  Future<TableBillRecord?> markPaid(int tableNumber, {Bill? fallbackBill}) async {
+    final paid = await _repository.markPaid(tableNumber);
+    if (paid != null) return paid;
 
     if (fallbackBill == null || fallbackBill.lines.isEmpty) return null;
 
-    final record = TableBillRecord(
-      id: '${_idSeq++}',
+    await _repository.addLines(
       tableNumber: tableNumber,
       orderNumber: fallbackBill.orderNumber,
-      lines: List<BillLine>.from(fallbackBill.lines),
-      createdAt: DateTime.now(),
-      isPaid: true,
-      paidAt: DateTime.now(),
+      newLines: fallbackBill.lines,
     );
-    _paid.insert(0, record);
-    notifyListeners();
-    return record;
+    return _repository.markPaid(tableNumber);
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 }

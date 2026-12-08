@@ -10,6 +10,7 @@ import 'kannada_text.dart';
 
 /// Shows size (plate / half / full), quantity, customization, then adds to cart.
 Future<void> showAddToCartSheet(BuildContext context, FoodItem item) {
+  if (!item.isOrderableNow) return Future.value();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -62,7 +63,7 @@ class _AddToCartSheetState extends State<_AddToCartSheet> {
   }
 
   void _addToCart() {
-    if (!_selected.isOrderable) return;
+    if (!item.isOrderableNow || !_selected.isOrderable) return;
     final cart = CartScope.of(context);
     final baseKey = item.cartKeyFor(_variantLabel(_selected));
     final note = _customizationController.text.trim();
@@ -88,7 +89,7 @@ class _AddToCartSheetState extends State<_AddToCartSheet> {
   @override
   Widget build(BuildContext context) {
     final options = _orderableOptions;
-    final canAdd = _selected.isOrderable;
+    final canAdd = item.isOrderableNow && _selected.isOrderable;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(

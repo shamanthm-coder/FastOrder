@@ -298,7 +298,7 @@ const List<Map<String, Object?>> _sections = <Map<String, Object?>>[
     ],
   },
   {
-    'name': 'Thotada Mane Special',
+    'name': 'House Special',
     'items': <Map<String, Object?>>[
       {'kn': 'ಹೈದರಾಬಾದ್ ಸ್ಪೆಷಲ್ ಚಿಕನ್', 'en': 'Hyderabad Special Chicken', 'price': '₹430'},
       {'kn': 'ಚಿಕನ್ ಘೀ ರೋಸ್ಟ್', 'en': 'Chicken Ghee Roast', 'price': '₹380'},
@@ -375,7 +375,7 @@ List<FoodItem> buildRestaurantMenu() {
           category: category,
           priceOptions: _parsePriceOptions(item),
           assetImage: _imageForIndex(index),
-          description: 'Thotada Mane · $sectionName',
+          description: sectionName,
         ),
       );
       index++;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/scrollable_list_hint.dart';
 import '../../../menu/domain/entities/food_item.dart';
 import '../state/cart_controller.dart';
 import '../widgets/cart_row.dart';
@@ -101,9 +102,9 @@ class CartPage extends StatelessWidget {
                       ],
                     ),
                   )
-                : ListView.separated(
+                : ScrollableListHint(
                     itemCount: entries.length,
-                    separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 12),
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final e = entries[index];
                       final item = byId[FoodItem.foodIdFromCartKey(e.key)]!;

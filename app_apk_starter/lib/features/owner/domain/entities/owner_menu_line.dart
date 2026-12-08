@@ -12,6 +12,7 @@ class OwnerMenuLine {
     required this.price,
     required this.isAvailable,
     required this.stockRemaining,
+    this.availableAt,
   });
 
   final String id;
@@ -24,4 +25,15 @@ class OwnerMenuLine {
   int price;
   bool isAvailable;
   int stockRemaining;
+  DateTime? availableAt;
+
+  bool get isOrderableNow {
+    if (!isAvailable) return false;
+    final at = availableAt;
+    if (at == null) return true;
+    return !at.isAfter(DateTime.now());
+  }
+
+  bool get isScheduled =>
+      availableAt != null && availableAt!.isAfter(DateTime.now());
 }

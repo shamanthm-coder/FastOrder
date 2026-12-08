@@ -200,7 +200,7 @@ MENU = {
         {"kannada_name": "ಪ್ರಾನ್ಸ್ ಮಸಾಲಾ", "english_name": "Prawns Masala", "plate": "₹270", "half": "₹520", "full": "₹1020"},
         {"kannada_name": "ಪ್ರಾನ್ಸ್ ಲೆಮನ್", "english_name": "Prawns Lemon", "plate": "₹270", "half": "₹520", "full": "₹1020"},
     ],
-    "Thotada Mane Special": [
+    "House Special": [
         {"kannada_name": "ಹೈದರಾಬಾದ್ ಸ್ಪೆಷಲ್ ಚಿಕನ್", "english_name": "Hyderabad Special Chicken", "price": "₹430"},
         {"kannada_name": "ಚಿಕನ್ ಘೀ ರೋಸ್ಟ್", "english_name": "Chicken Ghee Roast", "price": "₹430"},
         {"kannada_name": "ಮಟನ್ ಘೀ ರೋಸ್ಟ್", "english_name": "Mutton Ghee Roast", "price": "₹480"},

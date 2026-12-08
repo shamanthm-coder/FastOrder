@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/storage/tutorial_prefs.dart';
+import '../../../../core/supabase/widgets/supabase_status_chip.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../customer/presentation/pages/customer_tutorial_page.dart';
 import '../../../customer/presentation/pages/table_select_page.dart';
 import '../../../owner/presentation/pages/owner_home_page.dart';
 
@@ -93,16 +96,28 @@ class WelcomePage extends StatelessWidget {
                       height: 1.4,
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  const Center(child: SupabaseStatusChip()),
                   const Spacer(),
                   _RoleCard(
                     title: 'Customer',
                     subtitle: 'Browse the menu, order, and pay',
                     icon: Icons.restaurant_menu_rounded,
                     accent: AppColors.brandOrange,
-                    onTap: () {
+                    onTap: () async {
+                      final shown = await TutorialPrefs.isCustomerTutorialShown();
+                      if (!context.mounted) return;
+                      if (shown) {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute<void>(builder: (_) => const TableSelectPage()),
+                        );
+                        return;
+                      }
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute<void>(
-                          builder: (_) => const TableSelectPage(),
+                          builder: (_) => const CustomerTutorialPage(
+                            exitToTableSelect: true,
+                          ),
                         ),
                       );
                     },

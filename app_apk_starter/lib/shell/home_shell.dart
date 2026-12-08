@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../core/notifications/app_notifications.dart';
+import '../core/payments/fake_payment_gateway.dart';
+import '../core/payments/payment_config.dart';
+import '../core/payments/payment_gateway.dart';
+import '../core/payments/razorpay_payment_gateway.dart';
+import '../features/customer/presentation/pages/customer_tutorial_page.dart';
 import '../core/theme/app_colors.dart';
+import '../core/widgets/app_loader.dart';
 import '../core/widgets/app_mesh_background.dart';
 import '../features/bill/domain/entities/bill_line.dart';
 import '../features/bill/presentation/pages/bill_page.dart';
@@ -34,6 +41,82 @@ class _HomeShellState extends State<HomeShell> {
   String selectedSection = MenuSection.all;
   String query = '';
   FoodCategory categoryFilter = FoodCategory.all;
+  bool _restoredCart = false;
+  bool _tutorialChecked = false;
+  PaymentGateway? _payments;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _restoreCartForTable());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowTutorial());
+  }
+
+  PaymentGateway _paymentGateway() {
+    final existing = _payments;
+    if (existing != null) return existing;
+
+    final gateway = PaymentConfig.useFakeGateway
+        ? FakePaymentGateway()
+        : RazorpayPaymentGateway();
+    _payments = gateway;
+    return gateway;
+  }
+
+  Future<void> _withBlockingLoader({
+    required BuildContext context,
+    required Future<void> Function() action,
+  }) async {
+    if (!mounted) return;
+    final rootNav = Navigator.of(context, rootNavigator: true);
+    var loaderOpen = false;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      useRootNavigator: true,
+      builder: (_) {
+        loaderOpen = true;
+        return const Center(child: CircularProgressIndicator());
+      },
+    );
+    try {
+      await action();
+    } finally {
+      if (loaderOpen && mounted) {
+        rootNav.pop();
+      }
+    }
+  }
+
+  void _showSnack(ScaffoldMessengerState messenger, String message) {
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _restoreCartForTable() {
+    if (_restoredCart || !mounted) return;
+    _restoredCart = true;
+    final tableNumber = CustomerTableScope.of(context).tableNumber;
+    if (tableNumber == null) return;
+    final bills = BillsScope.of(context);
+    final cart = CartScope.of(context);
+    cart.clearSession();
+    final unpaid = bills.unpaidBillForTable(tableNumber);
+    if (unpaid != null) {
+      cart.restoreBill(unpaid);
+    }
+  }
+
+  @override
+  void dispose() {
+    _payments?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _maybeShowTutorial() async {
+    if (_tutorialChecked || !mounted) return;
+    _tutorialChecked = true;
+    await CustomerTutorialPage.openIfNeeded(context);
+  }
 
   List<FoodItem> _filter(List<FoodItem> items) {
     final q = query.trim().toLowerCase();
@@ -79,6 +162,24 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  String? _loadingMessage({
+    required bool ordersLoading,
+    required bool billsLoading,
+  }) {
+    if (navIndex == 4 && ordersLoading) return 'Loading your orders…';
+    if (navIndex == 2 && billsLoading) return 'Loading bill…';
+    return null;
+  }
+
+  bool _showLoader({
+    required bool ordersLoading,
+    required bool billsLoading,
+  }) {
+    if (navIndex == 4 && ordersLoading) return true;
+    if (navIndex == 2 && billsLoading) return true;
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cart = CartScope.of(context);
@@ -98,14 +199,24 @@ class _HomeShellState extends State<HomeShell> {
     return ListenableBuilder(
       listenable: Listenable.merge([menu, bills, orders, cart]),
       builder: (context, _) {
-        final items = menu.customerItems;
-        final filtered = _filter(items);
+        final displayItems = menu.displayItems;
+        final orderableItems = menu.customerItems;
+        final filtered = _filter(displayItems);
         final tableNumber = tableSession.tableNumber;
         final paidBills = tableNumber == null
             ? bills.paidBills
             : bills.paidForTable(tableNumber);
         final currentBill = cart.bill ??
             (tableNumber != null ? bills.unpaidBillForTable(tableNumber) : null);
+
+        final loaderVisible = _showLoader(
+          ordersLoading: orders.isLoading,
+          billsLoading: bills.isLoading,
+        );
+        final loaderMessage = _loadingMessage(
+          ordersLoading: orders.isLoading,
+          billsLoading: bills.isLoading,
+        );
 
         return PopScope(
           canPop: false,
@@ -130,136 +241,166 @@ class _HomeShellState extends State<HomeShell> {
             }
           },
           child: Scaffold(
-          extendBody: true,
-          backgroundColor: AppColors.brandBlack,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              const AppMeshBackground(),
-              SafeArea(
-                child: switch (navIndex) {
-                  1 => ProfilePage(onSwitchRole: goWelcome),
-                  2 => CartPage(
-                      items: items,
-                      cart: cart,
-                      tableNumber: tableNumber,
-                      onOrderNow: () async {
-                        if (tableNumber == null || cart.quantities.isEmpty) return;
-                        final lines = _cartLines(items, cart);
-                        cart.orderNow(items);
-                        final bill = cart.bill;
-                        if (bill != null) {
-                          orders.placeOrder(
-                            tableNumber: tableNumber,
-                            orderNumber: bill.orderNumber,
-                            lines: lines,
-                          );
-                          bills.addLines(
-                            tableNumber: tableNumber,
-                            orderNumber: bill.orderNumber,
-                            newLines: lines,
-                          );
-                          final itemCount =
-                              lines.fold<int>(0, (sum, line) => sum + line.qty);
-                          await AppNotifications.instance.showOrderPlaced(
-                            tableNumber: tableNumber,
-                            orderNumber: bill.orderNumber,
-                            itemCount: itemCount,
-                          );
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Order #${bill.orderNumber} sent to kitchen',
-                                ),
-                              ),
+            extendBody: true,
+            backgroundColor: AppColors.brandBlack,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                const AppMeshBackground(),
+                SafeArea(
+                  child: switch (navIndex) {
+                    1 => CartPage(
+                        items: displayItems,
+                        cart: cart,
+                        tableNumber: tableNumber,
+                        onOrderNow: () async {
+                          if (tableNumber == null || cart.quantities.isEmpty) {
+                            return;
+                          }
+                          final lines = _cartLines(orderableItems, cart);
+                          cart.orderNow(orderableItems);
+                          final bill = cart.bill;
+                          if (bill != null) {
+                            await orders.placeOrder(
+                              tableNumber: tableNumber,
+                              orderNumber: bill.orderNumber,
+                              lines: lines,
+                            );
+                            await bills.addLines(
+                              tableNumber: tableNumber,
+                              orderNumber: bill.orderNumber,
+                              newLines: lines,
+                            );
+                            final itemCount =
+                                lines.fold<int>(0, (sum, line) => sum + line.qty);
+                            await AppNotifications.instance.showOrderPlaced(
+                              tableNumber: tableNumber,
+                              orderNumber: bill.orderNumber,
+                              itemCount: itemCount,
                             );
                           }
-                        }
-                        setState(() => navIndex = 4);
-                      },
-                    ),
-                  3 => BillPage(
-                      bill: currentBill,
-                      paidBills: paidBills,
-                      tableNumber: tableNumber,
-                      onPayBill: currentBill == null || tableNumber == null
-                          ? null
-                          : () async {
-                              final billToPay = currentBill;
-                              final paid = bills.markPaid(
-                                tableNumber,
-                                fallbackBill: billToPay,
-                              );
-                              cart.payBill();
-                              if (paid != null) {
-                                await AppNotifications.instance.showBillPaid(
-                                  tableNumber: tableNumber,
-                                  orderNumber: paid.orderNumber,
-                                  total: paid.total,
-                                );
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Bill paid · ₹${paid.total}',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }
-                              setState(() => navIndex = 3);
-                            },
-                    ),
-                  4 => CustomerOrderTrackPage(tableNumber: tableNumber),
-                  _ => HomePage(
-                      allItems: items,
-                      filteredItems: filtered,
-                      searchQuery: query,
-                      categoryFilter: categoryFilter,
-                      selected: selectedSection,
-                      tableNumber: tableNumber,
-                      onSelect: (c) => setState(() => selectedSection = c),
-                      onQuery: (v) => setState(() => query = v),
-                      onCategoryFilter: (c) => setState(() => categoryFilter = c),
-                      onOpen: (item) => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ProductDetailsPage(item: item),
-                        ),
+                          setState(() => navIndex = 4);
+                        },
                       ),
-                      onSwitchRole: goWelcome,
-                    ),
-                },
-              ),
-            ],
-          ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-          floatingActionButton: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.accentRed.withValues(alpha: 0.45),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
+                    2 => BillPage(
+                        bill: currentBill,
+                        paidBills: paidBills,
+                        tableNumber: tableNumber,
+                        onPayBill: tableNumber == null ||
+                                currentBill == null ||
+                                currentBill.lines.isEmpty
+                            ? null
+                            : () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final billToPay = currentBill;
+
+                                if (billToPay.lines.isEmpty) {
+                                  _showSnack(messenger, 'No unpaid bill to pay.');
+                                  return;
+                                }
+
+                                await _withBlockingLoader(
+                                  context: context,
+                                  action: () async {
+                                  final result = await _paymentGateway().pay(
+                                    amountRupees: billToPay.total,
+                                    tableNumber: tableNumber,
+                                    orderNumber: billToPay.orderNumber,
+                                    description:
+                                        'Table $tableNumber · Order #${billToPay.orderNumber}',
+                                  );
+
+                                  if (!mounted) return;
+
+                                  switch (result) {
+                                    case PaymentSuccess():
+                                      final paid = await bills.markPaid(
+                                        tableNumber,
+                                        fallbackBill: billToPay,
+                                      );
+                                      cart.payBill();
+                                      if (paid != null) {
+                                        await AppNotifications.instance.showBillPaid(
+                                          tableNumber: tableNumber,
+                                          orderNumber: paid.orderNumber,
+                                          total: paid.total,
+                                        );
+                                      }
+                                      _showSnack(
+                                        messenger,
+                                        PaymentConfig.useFakeGateway
+                                            ? 'Payment successful (dev mode).'
+                                            : 'Payment successful.',
+                                      );
+                                      setState(() => navIndex = 2);
+                                    case PaymentCancelled():
+                                      _showSnack(messenger, 'Payment cancelled.');
+                                    case PaymentFailure(:final message):
+                                      _showSnack(
+                                        messenger,
+                                        message.isEmpty ? 'Payment failed.' : message,
+                                      );
+                                  }
+                                },
+                                );
+                              },
+                      ),
+                    3 => ProfilePage(onSwitchRole: goWelcome),
+                    4 => CustomerOrderTrackPage(tableNumber: tableNumber),
+                    _ => HomePage(
+                        menuHydrated: menu.isHydrated,
+                        allItems: displayItems,
+                        filteredItems: filtered,
+                        searchQuery: query,
+                        categoryFilter: categoryFilter,
+                        selected: selectedSection,
+                        tableNumber: tableNumber,
+                        onSelect: (c) => setState(() => selectedSection = c),
+                        onQuery: (v) => setState(() => query = v),
+                        onCategoryFilter: (c) =>
+                            setState(() => categoryFilter = c),
+                        onOpen: (item) => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailsPage(item: item),
+                          ),
+                        ),
+                        onSwitchRole: goWelcome,
+                      ),
+                  },
+                ),
+                AppLoadingOverlay(
+                  visible: loaderVisible,
+                  message: loaderMessage ?? 'Loading…',
                 ),
               ],
             ),
-            child: FloatingActionButton(
-              onPressed: () => setState(() => navIndex = 4),
-              backgroundColor: AppColors.accentRed,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: const CircleBorder(),
-              child: const Icon(Icons.restaurant_menu_rounded, size: 28),
+            floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+            floatingActionButton: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.accentRed.withValues(alpha: 0.45),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: FloatingActionButton(
+                onPressed: () => setState(() => navIndex = 4),
+                backgroundColor: AppColors.accentRed,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: const CircleBorder(),
+                child: const Icon(Icons.restaurant_menu_rounded, size: 28),
+              ),
+            ),
+            bottomNavigationBar: BottomBar(
+              index: navIndex == 4 ? -1 : navIndex,
+              cartItemCount: cart.totalItemCount,
+              onChanged: (i) => setState(() => navIndex = i),
             ),
           ),
-          bottomNavigationBar: BottomBar(
-            index: navIndex == 4 ? -1 : navIndex,
-            cartItemCount: cart.totalItemCount,
-            onChanged: (i) => setState(() => navIndex = i),
-          ),
-        ),
         );
       },
     );

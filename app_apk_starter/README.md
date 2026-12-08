@@ -13,6 +13,58 @@ flutter run -d chrome
 flutter run -d android
 ```
 
+## Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Copy `app_apk_starter/env.json.example` → `app_apk_starter/env.json` and paste **Project URL** and **anon public** key from **Project Settings → API**.
+3. In the [SQL Editor](https://supabase.com/dashboard/project/_/sql), run migrations in order:
+   - `supabase/migrations/001_health_check.sql` (optional probe table)
+   - `supabase/migrations/002_fast_order_schema.sql` (**required** — menu, orders, bills)
+4. Run from `app_apk_starter` (VS Code launch configs pass `--dart-define-from-file=env.json`).
+
+On first launch with an empty menu table, the app **seeds ~209 menu items** from the embedded catalog into Supabase.
+
+### Architecture (clean)
+
+| Layer | Location |
+|-------|----------|
+| Domain repositories | `lib/features/*/domain/repositories/` |
+| Supabase data + mappers | `lib/features/*/data/` |
+| Presentation controllers | `lib/features/*/presentation/state/` |
+| DI | `lib/core/di/app_dependencies.dart` |
+
+Menu, orders, and bills sync via **Supabase Realtime**. Owner menu edits persist to `menu_items` + `price_options`.
+
+Alternatively:
+
+```bash
+flutter run --dart-define=SUPABASE_URL=https://xxx.supabase.co --dart-define=SUPABASE_ANON_KEY=eyJ...
+```
+
+Or copy `.env.example` → `.env`, add `- .env` under `flutter.assets` in `pubspec.yaml`, and use `flutter_dotenv` (no `env.json` needed).
+
+On the welcome screen, tap the Supabase status chip for the full message.
+
+## Payments (Razorpay + fake dev mode)
+
+This app supports two payment modes via `env.json`:
+
+- `PAYMENT_MODE=fake` (default): no real payment, instantly returns “success” for development/demo.
+- `PAYMENT_MODE=razorpay`: opens Razorpay Checkout on Android/iOS using your **test** key.
+
+### Setup
+
+1. Copy `app_apk_starter/env.json.example` → `app_apk_starter/env.json`
+2. Set:
+   - `PAYMENT_MODE`: `fake` or `razorpay`
+   - `RAZORPAY_KEY_ID`: your Razorpay **Key ID** (use `rzp_test_...` for dev)
+   - Optional: `PAYMENT_MERCHANT_NAME`, `PAYMENT_SUPPORT_EMAIL`, `PAYMENT_SUPPORT_PHONE`
+
+### Notes
+
+- Razorpay Checkout is mobile-only here; **web runs in fake mode** automatically.
+- This integration is **client-side Checkout** for dev/demo; production should use a server to create Razorpay Orders and verify signatures before marking bills paid.
+
 ## Build release artifacts
 
 ```bash

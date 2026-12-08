@@ -6,6 +6,7 @@ import '../../domain/entities/food_item.dart';
 import '../../domain/menu_curations.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'add_to_cart_sheet.dart';
+import 'food_availability_overlay.dart';
 import 'kannada_text.dart';
 
 /// Compact card for horizontal menu carousels.
@@ -25,6 +26,10 @@ class FoodCardHorizontal extends StatelessWidget {
   static const cardHeight = 210.0;
 
   void _onAddTap(BuildContext context) {
+    if (!item.isOrderableNow) {
+      onOpen();
+      return;
+    }
     if (!item.canOrder) {
       onOpen();
       return;
@@ -37,6 +42,9 @@ class FoodCardHorizontal extends StatelessWidget {
     final cart = CartScope.of(context);
     final inCart = item.qtyInCart(cart.quantities);
     final rating = MenuCurations.rating(item);
+    final dpr = MediaQuery.of(context).devicePixelRatio;
+    final cacheW = (width * dpr).round();
+    final cacheH = (imageHeight * dpr).round();
 
     return SizedBox(
       width: width,
@@ -68,7 +76,13 @@ class FoodCardHorizontal extends StatelessWidget {
                       children: [
                         Hero(
                           tag: 'food_${item.id}',
-                          child: Image.asset(item.assetImage, fit: BoxFit.cover),
+                          child: Image.asset(
+                            item.assetImage,
+                            fit: BoxFit.cover,
+                            cacheWidth: cacheW,
+                            cacheHeight: cacheH,
+                            filterQuality: FilterQuality.low,
+                          ),
                         ),
                         DecoratedBox(
                           decoration: BoxDecoration(
@@ -82,6 +96,8 @@ class FoodCardHorizontal extends StatelessWidget {
                             ),
                           ),
                         ),
+                        FoodAvailabilityOverlay(item: item, compact: true),
+                        if (item.isOrderableNow) ...[
                         Positioned(
                           left: 8,
                           top: 8,
@@ -131,6 +147,7 @@ class FoodCardHorizontal extends StatelessWidget {
                                   onTap: () => _onAddTap(context),
                                 ),
                         ),
+                        ],
                       ],
                     ),
                   ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../../../orders/domain/entities/table_order.dart';
 import '../../../orders/presentation/state/orders_scope.dart';
 
@@ -53,6 +54,13 @@ class _CustomerOrderTrackPageState extends State<CustomerOrderTrackPage> {
     return ListenableBuilder(
       listenable: orders,
       builder: (context, _) {
+        if (orders.isLoading) {
+          return const AppAsyncBody(
+            loading: true,
+            message: 'Loading your orders…',
+            child: SizedBox.shrink(),
+          );
+        }
         if (tableNumber == null) {
           return _EmptyState(
             title: 'No table selected',

@@ -19,7 +19,7 @@ abstract final class MenuSection {
     'Non Veg Rice',
     'Fish Items',
     'Prawns Items',
-    'Thotada Mane Special',
+    'House Special',
     'Egg Items',
     'Cold Beverages',
   ];
@@ -41,7 +41,7 @@ abstract final class MenuSection {
     'Non Veg Rice': 'ನಾನ್ ವೆಜ್ ರೈಸ್',
     'Fish Items': 'ಫಿಶ್ ವಿಶೇಷ',
     'Prawns Items': 'ಪ್ರಾನ್ಸ್ ವಿಶೇಷ',
-    'Thotada Mane Special': 'ತೋಟದ ಮನೆ ಸ್ಪೆಷಲ್',
+    'House Special': 'ಹೌಸ್ ಸ್ಪೆಷಲ್',
     'Egg Items': 'ಎಗ್ ವಿಶೇಷ',
     'Cold Beverages': 'ಶೀತಲ ಪಾನೀಯ',
   };

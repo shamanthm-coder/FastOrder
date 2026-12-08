@@ -5,6 +5,7 @@ import '../../../cart/presentation/state/cart_scope.dart';
 import '../../../cart/presentation/widgets/qty_button.dart';
 import '../../domain/entities/food_item.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'food_availability_overlay.dart';
 
 class FoodCard extends StatelessWidget {
   const FoodCard({
@@ -31,7 +32,10 @@ class FoodCard extends StatelessWidget {
     final cart = CartScope.of(context);
     final multiSize = item.priceOptions.length > 1;
     final qty = multiSize ? 0 : (cart.quantities[_defaultCartKey] ?? 0);
-    final canQuickAdd = item.canOrder && !multiSize;
+    final canQuickAdd = item.isOrderableNow && item.canOrder && !multiSize;
+    final dpr = MediaQuery.of(context).devicePixelRatio;
+    // The card image is roughly square-ish, keep decode size modest to avoid jank.
+    final cacheW = (320 * dpr).round();
 
     return Material(
       color: Colors.transparent,
@@ -72,7 +76,12 @@ class FoodCard extends StatelessWidget {
                         child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.asset(item.assetImage, fit: BoxFit.cover),
+                          Image.asset(
+                            item.assetImage,
+                            fit: BoxFit.cover,
+                            cacheWidth: cacheW,
+                            filterQuality: FilterQuality.low,
+                          ),
                           DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
@@ -85,6 +94,7 @@ class FoodCard extends StatelessWidget {
                               ),
                             ),
                           ),
+                          FoodAvailabilityOverlay(item: item),
                         ],
                       ),
                     ),
@@ -150,7 +160,8 @@ class FoodCard extends StatelessWidget {
                 Positioned(
                   right: 8,
                   top: 8,
-                  child: qty <= 0
+                  child: item.isOrderableNow
+                      ? (qty <= 0
                       ? Material(
                           color: Colors.transparent,
                           child: InkWell(
@@ -236,7 +247,8 @@ class FoodCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                        ),
+                        ))
+                      : const SizedBox.shrink(),
                 ),
               ],
             ),

@@ -6,8 +6,6 @@ import '../../../../core/widgets/app_mesh_background.dart';
 import '../../../../shell/home_shell.dart';
 import '../../../onboarding/presentation/pages/welcome_page.dart';
 import '../../../orders/presentation/state/orders_controller.dart';
-import '../../../bill/presentation/state/bills_scope.dart';
-import '../../../cart/presentation/state/cart_scope.dart';
 import '../state/customer_table_scope.dart';
 
 class TableSelectPage extends StatelessWidget {
@@ -84,14 +82,12 @@ class TableSelectPage extends StatelessWidget {
                         return _TableTile(
                           number: tableNumber,
                           onTap: () {
-                            final bills = BillsScope.of(context);
-                            final cart = CartScope.of(context);
+                            // Make sure the first home frame is smooth (logo decodes once).
+                            precacheImage(
+                              const AssetImage('assets/images/fast_order_logo.png'),
+                              context,
+                            );
                             tableSession.selectTable(tableNumber);
-                            cart.clearSession();
-                            final unpaid = bills.unpaidBillForTable(tableNumber);
-                            if (unpaid != null) {
-                              cart.restoreBill(unpaid);
-                            }
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute<void>(
                                 builder: (_) => const HomeShell(),
