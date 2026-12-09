@@ -4,10 +4,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../core/api/api_service.dart';
 import '../core/di/app_dependencies.dart';
 import '../core/routing/table_deep_link.dart';
 import '../core/notifications/app_notifications.dart';
-import '../core/supabase/supabase_service.dart';
 import '../features/bill/presentation/state/bills_controller.dart';
 import '../features/bill/presentation/state/bills_scope.dart';
 import '../features/cart/presentation/state/cart_controller.dart';
@@ -39,13 +39,13 @@ Future<void> bootstrap() async {
 
   await Future.wait([
     _initFirebase(),
-    SupabaseService.instance.initialize(),
+    ApiService.instance.initialize(),
     AppNotifications.instance.init(),
   ]);
 
   final deps = await AppDependencies.create();
 
-  // Show UI immediately with embedded menu; sync Supabase in background.
+  // Show UI immediately with embedded menu; sync AWS backend in background.
   unawaited(
     deps.menuSeedService.seedIfEmpty().catchError((Object error, StackTrace stack) {
       debugPrint('[MenuSeed] failed: $error\n$stack');

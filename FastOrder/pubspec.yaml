@@ -39,7 +39,7 @@ dependencies:
   flutter_dotenv: ^5.2.1
   google_fonts: ^8.1.0
   flutter_local_notifications: ^19.2.1
-  supabase_flutter: ^2.12.4
+  http: ^1.2.2
   shared_preferences: ^2.5.3
   razorpay_flutter: ^1.4.0
 

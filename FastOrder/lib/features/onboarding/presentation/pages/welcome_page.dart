@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/api/widgets/api_status_chip.dart';
 import '../../../../core/storage/tutorial_prefs.dart';
-import '../../../../core/supabase/widgets/supabase_status_chip.dart';
 import '../../../../core/theme/customer_theme.dart';
 import '../../../customer/presentation/pages/customer_tutorial_page.dart';
 import '../../../customer/presentation/pages/table_select_page.dart';
@@ -75,7 +75,7 @@ class WelcomePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                const Center(child: SupabaseStatusChip()),
+                const Center(child: ApiStatusChip()),
               ],
             ),
           ),

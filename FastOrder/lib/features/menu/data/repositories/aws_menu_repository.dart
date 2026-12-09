@@ -1,25 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/api/api_client.dart';
 import '../../domain/entities/food_item.dart';
 import '../../domain/repositories/menu_repository.dart';
 import '../mappers/menu_mapper.dart';
 
-class SupabaseMenuRepository implements MenuRepository {
-  SupabaseMenuRepository(this._client);
+class AwsMenuRepository implements MenuRepository {
+  AwsMenuRepository(this._client);
 
-  final SupabaseClient _client;
-
-  RealtimeChannel? _channel;
+  final ApiClient _client;
   final _menuController = StreamController<List<FoodItem>>.broadcast();
   List<FoodItem>? _cache;
-  Timer? _emitDebounce;
-  bool _isSeeding = false;
+  Timer? _pollTimer;
 
-  static const _menuSelect = '*, price_options(*)';
-  static const _batchSize = 80;
+  static const _pollInterval = Duration(seconds: 8);
 
   @override
   Future<List<FoodItem>> fetchMenu({bool includeUnavailable = false}) async {
@@ -34,7 +30,7 @@ class SupabaseMenuRepository implements MenuRepository {
   @override
   Stream<List<FoodItem>> watchMenu({bool includeUnavailable = false}) async* {
     yield await fetchMenu(includeUnavailable: includeUnavailable);
-    await _ensureChannel(includeUnavailable: includeUnavailable);
+    _ensurePolling();
     yield* _menuController.stream.map(
       (items) => _filtered(items, includeUnavailable),
     );
@@ -42,71 +38,40 @@ class SupabaseMenuRepository implements MenuRepository {
 
   @override
   Future<int> countItems() async {
-    if (!await hasItems()) return 0;
-    final rows = await _client.from('menu_items').select('id');
-    return (rows as List).length;
+    final res = await _client.getJson('/menu/count');
+    return (res['count'] as num?)?.toInt() ?? 0;
   }
 
-  /// Fast empty check without loading the full menu.
-  Future<bool> hasItems() async {
-    final row = await _client
-        .from('menu_items')
-        .select('id')
-        .limit(1)
-        .maybeSingle();
-    return row != null;
-  }
+  Future<bool> hasItems() async => (await countItems()) > 0;
 
   @override
   Future<void> upsertMenuItem(FoodItem item) async {
-    await _client.from('menu_items').upsert(
-      MenuMapper.itemToRow(item, 0),
-      onConflict: 'id',
-    );
-    await _client.from('price_options').delete().eq('menu_item_id', item.id);
-    if (item.priceOptions.isNotEmpty) {
-      await _client.from('price_options').insert([
-        for (var i = 0; i < item.priceOptions.length; i++)
-          MenuMapper.optionToRow(item.id, item.priceOptions[i], i),
-      ]);
-    }
+    final payload = MenuMapper.itemToRow(item, 0);
+    payload['price_options'] = [
+      for (var i = 0; i < item.priceOptions.length; i++)
+        MenuMapper.optionToRow(item.id, item.priceOptions[i], i),
+    ];
+    await _client.putJson('/menu/${Uri.encodeComponent(item.id)}', body: payload);
     _cache = null;
-    await _emitNow(includeUnavailable: true);
+    await _refreshNow();
   }
 
   @override
   Future<void> seedMenu(List<FoodItem> items) async {
     if (items.isEmpty) return;
-    _isSeeding = true;
-    try {
-      final itemRows = <Map<String, dynamic>>[
-        for (var i = 0; i < items.length; i++) MenuMapper.itemToRow(items[i], i),
-      ];
-      for (var i = 0; i < itemRows.length; i += _batchSize) {
-        final end = (i + _batchSize > itemRows.length) ? itemRows.length : i + _batchSize;
-        await _client.from('menu_items').upsert(
-          itemRows.sublist(i, end),
-          onConflict: 'id',
-        );
-      }
-
-      final optionRows = <Map<String, dynamic>>[];
-      for (final item in items) {
-        for (var j = 0; j < item.priceOptions.length; j++) {
-          optionRows.add(MenuMapper.optionToRow(item.id, item.priceOptions[j], j));
-        }
-      }
-      for (var i = 0; i < optionRows.length; i += _batchSize) {
-        final end =
-            (i + _batchSize > optionRows.length) ? optionRows.length : i + _batchSize;
-        await _client.from('price_options').insert(optionRows.sublist(i, end));
-      }
-
-      _cache = null;
-      debugPrint('[MenuSeed] uploaded ${items.length} items');
-    } finally {
-      _isSeeding = false;
-    }
+    final payloadItems = <Map<String, dynamic>>[
+      for (var i = 0; i < items.length; i++)
+        {
+          ...MenuMapper.itemToRow(items[i], i),
+          'price_options': [
+            for (var j = 0; j < items[i].priceOptions.length; j++)
+              MenuMapper.optionToRow(items[i].id, items[i].priceOptions[j], j),
+          ],
+        },
+    ];
+    await _client.postJson('/menu/seed', body: {'items': payloadItems});
+    _cache = null;
+    debugPrint('[MenuSeed] uploaded ${items.length} items to AWS');
   }
 
   List<FoodItem> _filtered(List<FoodItem> items, bool includeUnavailable) {
@@ -115,57 +80,34 @@ class SupabaseMenuRepository implements MenuRepository {
   }
 
   Future<List<FoodItem>> _loadMenuFromNetwork() async {
-    final rows = await _client
-        .from('menu_items')
-        .select(_menuSelect)
-        .order('sort_order', ascending: true);
+    final res = await _client.getJson(
+      '/menu',
+      query: {'includeUnavailable': 'true'},
+    );
+    final rows = (res['items'] as List?) ?? const [];
     return [
-      for (final row in rows as List)
+      for (final row in rows)
         MenuMapper.itemFromRow(Map<String, dynamic>.from(row as Map)),
     ];
   }
 
-  Future<void> _ensureChannel({required bool includeUnavailable}) async {
-    if (_channel != null) return;
-    _channel = _client
-        .channel('public:menu')
-        .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'menu_items',
-          callback: (_) => _scheduleEmit(includeUnavailable: includeUnavailable),
-        )
-        .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'price_options',
-          callback: (_) => _scheduleEmit(includeUnavailable: includeUnavailable),
-        )
-        .subscribe();
+  void _ensurePolling() {
+    _pollTimer ??= Timer.periodic(_pollInterval, (_) => _refreshNow());
   }
 
-  void _scheduleEmit({required bool includeUnavailable}) {
-    if (_isSeeding) return;
-    _emitDebounce?.cancel();
-    _emitDebounce = Timer(const Duration(milliseconds: 400), () {
-      _emitNow(includeUnavailable: includeUnavailable);
-    });
-  }
-
-  Future<void> _emitNow({required bool includeUnavailable}) async {
+  Future<void> _refreshNow() async {
     try {
       _cache = await _loadMenuFromNetwork();
       if (!_menuController.isClosed) {
         _menuController.add(_cache!);
       }
     } catch (error, stack) {
-      debugPrint('[Menu] realtime refresh failed: $error\n$stack');
+      debugPrint('[Menu] AWS refresh failed: $error\n$stack');
     }
   }
 
   void dispose() {
-    _emitDebounce?.cancel();
-    _channel?.unsubscribe();
+    _pollTimer?.cancel();
     _menuController.close();
   }
 }
@@ -205,7 +147,7 @@ class LocalMenuRepository implements MenuRepository {
   }
 }
 
-/// Offline fallback when Supabase is unavailable.
+/// Offline fallback when AWS API is unavailable.
 class FallbackMenuRepository implements MenuRepository {
   FallbackMenuRepository({
     required MenuRepository primary,

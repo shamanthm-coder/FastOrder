@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../theme/customer_theme.dart';
-import '../supabase_connection_status.dart';
-import '../supabase_service.dart';
+import '../api_connection_status.dart';
+import '../api_service.dart';
 
-/// Small backend status on the welcome screen (debug + configured builds).
-class SupabaseStatusChip extends StatelessWidget {
-  const SupabaseStatusChip({super.key});
+/// Small AWS backend status chip on the welcome screen.
+class ApiStatusChip extends StatelessWidget {
+  const ApiStatusChip({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final service = SupabaseService.instance;
+    final service = ApiService.instance;
     final (color, icon) = _style(service.status);
 
     return Tooltip(
@@ -29,7 +28,7 @@ class SupabaseStatusChip extends StatelessWidget {
             Icon(icon, size: 14, color: color),
             const SizedBox(width: 6),
             Text(
-              'Supabase · ${service.status.label}',
+              'AWS · ${service.status.label}',
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
@@ -42,24 +41,24 @@ class SupabaseStatusChip extends StatelessWidget {
     );
   }
 
-  (Color, IconData) _style(SupabaseConnectionStatus status) {
+  (Color, IconData) _style(ApiConnectionStatus status) {
     return switch (status) {
-      SupabaseConnectionStatus.connected => (
-        CustomerTheme.green,
-        Icons.cloud_done_rounded,
-      ),
-      SupabaseConnectionStatus.connectedWithWarnings => (
-        CustomerTheme.orange,
-        Icons.cloud_queue_rounded,
-      ),
-      SupabaseConnectionStatus.failed => (
-        CustomerTheme.orange,
-        Icons.cloud_off_rounded,
-      ),
-      SupabaseConnectionStatus.notConfigured => (
-        CustomerTheme.muted,
-        Icons.cloud_outlined,
-      ),
+      ApiConnectionStatus.connected => (
+          const Color(0xFF2ECC71),
+          Icons.cloud_done_rounded,
+        ),
+      ApiConnectionStatus.connectedWithWarnings => (
+          const Color(0xFFF39C12),
+          Icons.cloud_queue_rounded,
+        ),
+      ApiConnectionStatus.failed => (
+          const Color(0xFFE74C3C),
+          Icons.cloud_off_rounded,
+        ),
+      ApiConnectionStatus.notConfigured => (
+          Colors.grey,
+          Icons.cloud_outlined,
+        ),
     };
   }
 }

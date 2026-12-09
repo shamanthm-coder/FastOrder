@@ -1,23 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/api/api_client.dart';
 import '../../../bill/domain/entities/bill_line.dart';
 import '../../domain/entities/table_order.dart';
 import '../../domain/repositories/order_repository.dart';
 import '../mappers/order_mapper.dart';
 
-class SupabaseOrderRepository implements OrderRepository {
-  SupabaseOrderRepository(this._client);
+class AwsOrderRepository implements OrderRepository {
+  AwsOrderRepository(this._client);
 
-  final SupabaseClient _client;
-  RealtimeChannel? _channel;
+  final ApiClient _client;
   final _stream = StreamController<List<TableOrder>>.broadcast();
   List<TableOrder>? _cache;
-  Timer? _emitDebounce;
+  Timer? _pollTimer;
 
-  static const _orderSelect = '*, order_lines(*)';
+  static const _pollInterval = Duration(seconds: 5);
 
   @override
   Future<List<TableOrder>> fetchOrders() async {
@@ -29,7 +28,7 @@ class SupabaseOrderRepository implements OrderRepository {
   @override
   Stream<List<TableOrder>> watchOrders() async* {
     yield await fetchOrders();
-    await _ensureChannel();
+    _ensurePolling();
     yield* _stream.stream;
   }
 
@@ -40,39 +39,46 @@ class SupabaseOrderRepository implements OrderRepository {
     required List<BillLine> lines,
   }) async {
     if (lines.isEmpty) return;
-    final orderRow = await _client
-        .from('orders')
-        .insert(
-          OrderMapper.orderToRow(
-            tableNumber: tableNumber,
-            orderNumber: orderNumber,
-          ),
-        )
-        .select()
-        .single();
-    final orderId = orderRow['id'] as String;
-    await _client.from('order_lines').insert([
-      for (final line in lines) OrderMapper.lineToRow(orderId, line),
-    ]);
+    await _client.postJson(
+      '/orders',
+      body: {
+        'table_number': tableNumber,
+        'order_number': orderNumber,
+        'lines': [
+          for (final line in lines)
+            {
+              'line_key': line.id,
+              'name': line.name,
+              'qty': line.qty,
+              'unit_price': line.unitPrice,
+              'customization': line.customization,
+            },
+        ],
+      },
+    );
     _cache = null;
-    await _emitNow();
+    await _refreshNow();
   }
 
   @override
   Future<void> setServed(String orderId, bool served) async {
-    await _client.from('orders').update({'is_served': served}).eq('id', orderId);
+    await _client.patchJson(
+      '/orders/${Uri.encodeComponent(orderId)}/served',
+      body: {'is_served': served},
+    );
     _patchLocal(orderId, (o) => o.isServed = served);
   }
 
   @override
   Future<void> setPrepTime(String orderId, int minutes) async {
+    final clamped = minutes.clamp(1, 180);
+    await _client.patchJson(
+      '/orders/${Uri.encodeComponent(orderId)}/prep-time',
+      body: {'prep_minutes': clamped},
+    );
     final now = DateTime.now();
-    await _client.from('orders').update({
-      'prep_minutes': minutes.clamp(1, 180),
-      'prep_started_at': now.toUtc().toIso8601String(),
-    }).eq('id', orderId);
     _patchLocal(orderId, (o) {
-      o.prepMinutes = minutes.clamp(1, 180);
+      o.prepMinutes = clamped;
       o.prepStartedAt = now;
     });
   }
@@ -88,53 +94,30 @@ class SupabaseOrderRepository implements OrderRepository {
     }
   }
 
-  Future<void> _ensureChannel() async {
-    if (_channel != null) return;
-    _channel = _client
-        .channel('public:orders')
-        .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'orders',
-          callback: (_) => _scheduleEmit(),
-        )
-        .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'order_lines',
-          callback: (_) => _scheduleEmit(),
-        )
-        .subscribe();
+  void _ensurePolling() {
+    _pollTimer ??= Timer.periodic(_pollInterval, (_) => _refreshNow());
   }
 
-  void _scheduleEmit() {
-    _emitDebounce?.cancel();
-    _emitDebounce = Timer(const Duration(milliseconds: 400), _emitNow);
-  }
-
-  Future<void> _emitNow() async {
+  Future<void> _refreshNow() async {
     try {
       _cache = await _loadFromNetwork();
       if (!_stream.isClosed) _stream.add(List.unmodifiable(_cache!));
     } catch (error, stack) {
-      debugPrint('[Orders] refresh failed: $error\n$stack');
+      debugPrint('[Orders] AWS refresh failed: $error\n$stack');
     }
   }
 
   Future<List<TableOrder>> _loadFromNetwork() async {
-    final rows = await _client
-        .from('orders')
-        .select(_orderSelect)
-        .order('placed_at', ascending: false);
+    final res = await _client.getJson('/orders');
+    final rows = (res['orders'] as List?) ?? const [];
     return [
-      for (final row in rows as List)
+      for (final row in rows)
         OrderMapper.fromRow(Map<String, dynamic>.from(row as Map)),
     ];
   }
 
   void dispose() {
-    _emitDebounce?.cancel();
-    _channel?.unsubscribe();
+    _pollTimer?.cancel();
     _stream.close();
   }
 }
@@ -144,8 +127,7 @@ class InMemoryOrderRepository implements OrderRepository {
   int _seq = 1;
 
   @override
-  Future<List<TableOrder>> fetchOrders() async =>
-      List<TableOrder>.from(_orders);
+  Future<List<TableOrder>> fetchOrders() async => List<TableOrder>.from(_orders);
 
   @override
   Stream<List<TableOrder>> watchOrders() => Stream.fromFuture(fetchOrders());
