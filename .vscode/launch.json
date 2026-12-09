@@ -6,7 +6,7 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "cwd": "${workspaceFolder}/app_apk_starter",
+      "cwd": "${workspaceFolder}/FastOrder",
       "toolArgs": [
         "--dart-define-from-file=env.json"
       ]
@@ -16,7 +16,7 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "cwd": "${workspaceFolder}/app_apk_starter",
+      "cwd": "${workspaceFolder}/FastOrder",
       "deviceId": "chrome",
       "toolArgs": [
         "--dart-define-from-file=env.json",
@@ -29,7 +29,7 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "cwd": "${workspaceFolder}/app_apk_starter",
+      "cwd": "${workspaceFolder}/FastOrder",
       "deviceId": "chrome",
       "toolArgs": [
         "--dart-define-from-file=env.json",
@@ -45,7 +45,7 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "cwd": "${workspaceFolder}/app_apk_starter",
+      "cwd": "${workspaceFolder}/FastOrder",
       "deviceId": "windows",
       "toolArgs": [
         "--dart-define-from-file=env.json"
